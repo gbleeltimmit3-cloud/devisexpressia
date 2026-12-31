@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="DevisExpress IA : devis à la voix, signature et acompte sur place, agenda de chantiers. 14 jours gratuits sans carte bancaire, puis 19 € par mois. Fidélité récompensée : votre abonnement baisse jusqu'à -37 % à vie.">
+    <title>DevisExpress IA — Vos devis en quelques secondes</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 20% 20%, #0f2342 0%, #060d1a 45%, #03060d 100%);
+            --accent-main: #38bdf8;
+            --accent-light: #bae6fd;
+            --accent-text: #e0f2fe;
+            --accent-rgb: 56, 189, 248;
+            --accent-light-rgb: 186, 230, 253;
+            --orb-1: rgba(56, 189, 248, 0.14);
+            --orb-2: rgba(14, 165, 233, 0.12);
+            --text-primary: #f0f9ff;
+            --text-secondary: #cbd5e1;
+            --glass-bg-top: rgba(255, 255, 255, 0.07);
+            --glass-bg-bot: rgba(255, 255, 255, 0.015);
+            --card-bg-bot: rgba(15, 23, 42, 0.35);
+            --input-bg: rgba(6, 13, 26, 0.65);
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.4s ease;
+        }
+
+        .ambient-orb-1 {
+            position: fixed;
+            top: -10%;
+            left: 15%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+        }
+        .ambient-orb-2 {
+            position: fixed;
+            bottom: -15%;
+            right: 10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 15s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -20px) scale(1.08); }
+        }
+
+        .liquid-glass {
+            background: linear-gradient(145deg, var(--glass-bg-top) 0%, var(--glass-bg-bot) 100%);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(var(--accent-light-rgb), 0.22);
+            box-shadow: 
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -1px 1px 0 rgba(var(--accent-rgb), 0.15),
+                0 12px 35px -5px rgba(0, 0, 0, 0.45);
+            position: relative;
+            transition: border-color 0.4s ease, background 0.4s ease;
+        }
+
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 12%;
+            width: 35%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(var(--accent-light-rgb), 0.95), transparent);
+            border-radius: 100%;
+            opacity: 0.75;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, var(--glass-bg-top) 0%, var(--card-bg-bot) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(var(--accent-light-rgb), 0.18);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                0 10px 30px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), 
+                        border-color 0.35s ease, 
+                        box-shadow 0.35s ease,
+                        background 0.35s ease;
+        }
+
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 10%;
+            width: 40%;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+            transition: transform 0.6s ease, opacity 0.4s ease;
+        }
+
+        .glass-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(var(--accent-light-rgb), 0.1), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            border-color: rgba(var(--accent-rgb), 0.55);
+            box-shadow: 
+                inset 0 1px 2px rgba(255, 255, 255, 0.45),
+                0 18px 40px -8px rgba(var(--accent-rgb), 0.25);
+        }
+
+        .glass-card:hover::before {
+            transform: translateX(45%);
+            opacity: 1;
+        }
+
+        .glass-card:hover::after {
+            left: 160%;
+        }
+
+        .btn-crystal {
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.28) 0%, rgba(var(--accent-rgb), 0.12) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(var(--accent-light-rgb), 0.45);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 4px 20px rgba(var(--accent-rgb), 0.2);
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn-crystal::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+
+        .btn-crystal:hover {
+            transform: translateY(-2px) scale(1.03);
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.45) 0%, rgba(var(--accent-rgb), 0.25) 100%);
+            border-color: var(--accent-light);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 8px 28px rgba(var(--accent-rgb), 0.4);
+        }
+
+        .btn-crystal:hover::after {
+            left: 150%;
+        }
+
+        .btn-crystal:active {
+            transform: scale(0.97);
+        }
+
+        .pill-chip {
+            background: rgba(var(--accent-light-rgb), 0.08);
+            border: 1px solid rgba(var(--accent-light-rgb), 0.25);
+            transition: all 0.25s ease;
+        }
+        .pill-chip:hover {
+            background: rgba(var(--accent-rgb), 0.25);
+            border-color: var(--accent-main);
+            transform: translateY(-2px);
+        }
+
+        .nav-item {
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover {
+            transform: translateX(6px);
+            background: rgba(var(--accent-light-rgb), 0.08);
+            border-color: rgba(var(--accent-light-rgb), 0.2);
+            color: var(--text-primary);
+        }
+
+        .nav-item-active {
+            background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--accent-rgb), 0.04) 100%);
+            border: 1px solid rgba(var(--accent-light-rgb), 0.38);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 15px rgba(var(--accent-rgb), 0.15);
+            color: var(--text-primary);
+        }
+
+        .mobile-nav-active {
+            background: rgba(var(--accent-rgb), 0.25);
+            border: 1px solid rgba(var(--accent-light-rgb), 0.4);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .theme-text-accent { color: var(--accent-main); }
+        .theme-text-soft { color: var(--accent-light); }
+        .theme-text-primary { color: var(--text-primary); }
+        .theme-text-secondary { color: var(--text-secondary); }
+
+        .table-row-hover {
+            transition: background-color 0.25s ease, transform 0.25s ease;
+        }
+        .table-row-hover:hover {
+            background-color: rgba(var(--accent-light-rgb), 0.07);
+        }
+
+        .glass-input {
+            background: var(--input-bg);
+            border: 1px solid rgba(var(--accent-light-rgb), 0.25);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            border-color: var(--accent-main);
+            box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.25);
+            outline: none;
+        }
+
+        #sig-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        @keyframes pulseMic {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+        }
+        .mic-recording {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.45), rgba(185, 28, 28, 0.35)) !important;
+            border-color: #f87171 !important;
+            animation: pulseMic 1.5s infinite;
+        }
+    
+
+        /* ====== Page d'accueil : mise en page (même identité Crystal Glass que l'application) ====== */
+        html { scroll-behavior: smooth; }
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+        a { color: inherit; text-decoration: none; }
+        h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+        ul, ol { list-style: none; }
+        button { font: inherit; color: inherit; cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--accent-main); outline-offset: 3px; border-radius: 8px; }
+
+        :root { --ok: #6ee7b7; --ok-rgb: 110, 231, 183; }
+        .dx-wrap { position: relative; z-index: 1; max-width: 1152px; margin: 0 auto; padding: 0 20px; }
+        .dx-section { padding: 56px 0; scroll-margin-top: 90px; }
+        .dx-center { text-align: center; }
+        .dx-eyebrow { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+        .dx-h2 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; line-height: 1.15; margin-top: 14px; }
+        .dx-lead { max-width: 680px; margin: 14px auto 0; font-size: 16px; opacity: .78; }
+        .dx-ok { color: var(--ok); }
+        .dx-btn-lg { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 15px 30px; border-radius: 999px; font-weight: 800; font-size: 16px; }
+        .dx-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 26px; border-radius: 999px; font-weight: 700; font-size: 15px; border: 1px solid rgba(var(--accent-light-rgb), .3); background: rgba(var(--accent-light-rgb), .06); transition: all .25s ease; }
+        .dx-btn-ghost:hover { background: rgba(var(--accent-rgb), .2); border-color: var(--accent-main); transform: translateY(-2px); }
+
+        /* Bandeau d'échéance */
+        #expired { margin-top: 20px; padding: 16px; border-radius: 18px; font-size: 14px; text-align: center; }
+        .hidden { display: none !important; }
+
+        /* Navigation */
+        .dx-nav { position: sticky; top: 12px; z-index: 40; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 18px; border-radius: 999px; }
+        .dx-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+        .dx-logo-mark { width: 38px; height: 38px; border-radius: 12px; overflow: hidden; display: block; flex: none; }
+        .logo-img { display: block; width: 100%; height: 100%; max-width: 96px; max-height: 96px; object-fit: contain; background: #fff; }
+        .dx-nav-links { display: none; gap: 26px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+        .dx-nav-links a:hover { color: var(--text-primary); }
+        .dx-nav-right { display: flex; align-items: center; gap: 12px; flex: none; }
+        .dx-nav-login { font-size: .85rem; opacity: .9; white-space: nowrap; }
+        .dx-logo { min-width: 0; } .dx-logo span.theme-text-soft { white-space: nowrap; }
+        @media (max-width: 430px) { .dx-nav { padding: 8px 10px 8px 12px; gap: 8px; } .dx-logo { gap: 8px; font-size: 14px; } .dx-logo span.theme-text-soft { overflow: hidden; text-overflow: ellipsis; } .dx-nav-right { gap: 8px; } .dx-nav .btn-crystal { padding: 8px 14px; font-size: 12.5px; } }
+        @media (max-width: 420px) { .dx-logo span.theme-text-soft { display: none; } }
+        .dx-nav .btn-crystal { padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+
+        /* Héros */
+        .dx-hero { padding: 56px 0 24px; text-align: center; }
+        .dx-hero h1 { font-size: clamp(34px, 6.2vw, 62px); font-weight: 800; line-height: 1.08; margin-top: 18px; letter-spacing: -.01em; }
+        .dx-hero .dx-sub { max-width: 700px; margin: 20px auto 0; font-size: clamp(16px, 2vw, 19px); opacity: .8; }
+        .dx-promo { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: clamp(14px, 2.2vw, 17px); border: 1px solid rgba(var(--ok-rgb), .5); background: linear-gradient(135deg, rgba(var(--ok-rgb), .2), rgba(var(--accent-rgb), .1)); box-shadow: 0 6px 30px rgba(var(--ok-rgb), .18), inset 0 1px 1px rgba(255,255,255,.3); }
+        .dx-cta-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 28px; }
+        .dx-reassure { margin-top: 16px; font-size: 13px; opacity: .7; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; }
+        .dx-reassure span::before { content: "✓ "; color: var(--ok); font-weight: 800; }
+        .dx-teaser { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 30px; font-size: 13px; font-weight: 700; }
+        .dx-teaser .pill-chip { padding: 7px 14px; border-radius: 999px; }
+        .dx-teaser .dx-arrow { opacity: .5; }
+
+        /* Démo animée */
+        .dx-demo { display: grid; gap: 22px; margin-top: 34px; text-align: left; }
+        .dx-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .dx-tabs::-webkit-scrollbar { display: none; }
+        .dx-tab { flex: 0 0 auto; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px 16px; border-radius: 18px; min-width: 210px; background: transparent; }
+        .dx-tab-n { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: rgba(var(--accent-light-rgb), .12); }
+        .dx-tab strong { display: block; font-size: 14px; }
+        .dx-tab small { display: block; margin-top: 2px; font-size: 12px; opacity: .65; line-height: 1.35; }
+        .dx-screen { border-radius: 26px; overflow: hidden; }
+        .dx-screen-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid rgba(var(--accent-light-rgb), .14); font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+        .dx-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--accent-light-rgb), .28); }
+        .dx-screen-bar span:last-child { margin-left: auto; font-weight: 600; opacity: .7; }
+        .dx-stage { position: relative; height: 430px; }
+        .dx-scene { position: absolute; inset: 0; padding: 18px; opacity: 0; visibility: hidden; transition: opacity .35s ease; overflow: hidden; }
+        .dx-scene.active { opacity: 1; visibility: visible; }
+        .dx-scene [data-at] { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+        .dx-scene [data-at].on { opacity: 1; transform: none; }
+        .dx-scene [data-at].gone { display: none; }
+        .dx-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #03060d; z-index: 3; }
+        .dx-scene.has-video > :not(video) { visibility: hidden; }
+        .dx-controls { display: flex; align-items: center; gap: 14px; padding: 12px 18px 16px; border-top: 1px solid rgba(var(--accent-light-rgb), .14); }
+        .dx-play { width: 38px; height: 38px; border-radius: 50%; font-size: 14px; flex: 0 0 auto; }
+        .dx-seek { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 99px; background: rgba(var(--accent-light-rgb), .18); outline-offset: 6px; }
+        .dx-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-main); box-shadow: 0 0 10px rgba(var(--accent-rgb), .7); }
+        .dx-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent-main); }
+        #dx-time { font-size: 12px; font-variant-numeric: tabular-nums; opacity: .7; min-width: 78px; text-align: right; }
+        .dx-caption { margin-top: 10px; font-size: 12px; opacity: .55; text-align: center; }
+
+        /* Éléments des scènes */
+        .dx-card { padding: 14px 16px; border-radius: 18px; background: rgba(6, 13, 26, .55); border: 1px solid rgba(var(--accent-light-rgb), .16); }
+        .dx-voice { display: flex; gap: 16px; align-items: center; }
+        .dx-mic { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; border: 1px solid #f87171; background: linear-gradient(135deg, rgba(239,68,68,.45), rgba(185,28,28,.35)); animation: pulseMic 1.5s infinite; }
+        .dx-label { font-size: 12px; font-weight: 700; color: #fca5a5; display: block; margin-bottom: 4px; }
+        .dx-type { font-size: 14px; line-height: 1.5; min-height: 64px; color: var(--accent-text); }
+        .dx-type.typing::after { content: "▍"; color: var(--accent-main); margin-left: 1px; animation: blink 1s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .dx-ai { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: 13px; font-weight: 700; color: var(--accent-light); }
+        .dx-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb), .3); border-top-color: var(--accent-main); animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .dx-quote { margin-top: 12px; }
+        .dx-qh, .dx-qr { display: grid; grid-template-columns: 1fr 70px 96px; gap: 10px; padding: 9px 4px; font-size: 13px; border-bottom: 1px solid rgba(var(--accent-light-rgb), .1); }
+        .dx-qh { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .55; }
+        .dx-qr span:last-child, .dx-qh span:last-child { text-align: right; }
+        .dx-qr span:nth-child(2), .dx-qh span:nth-child(2) { text-align: center; opacity: .75; }
+        .dx-qtotal { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 4px 0; font-weight: 800; }
+        .dx-qtotal small { font-weight: 500; opacity: .65; font-size: 12px; }
+        .dx-qtotal strong { color: var(--ok); font-size: 20px; }
+
+        .dx-doc { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .dx-doc b { display: block; font-size: 15px; }
+        .dx-doc small { opacity: .65; font-size: 12px; }
+        .dx-doc strong { font-size: 20px; color: var(--accent-main); }
+        .dx-sig { margin-top: 12px; }
+        .dx-sig small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin-bottom: 4px; }
+        .dx-sig svg { display: block; width: 100%; height: 86px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px dashed rgba(var(--accent-light-rgb), .3); }
+        .dx-sig-path { fill: none; stroke: var(--accent-light); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 700; stroke-dashoffset: 700; transition: stroke-dashoffset 2.4s ease-in-out .3s; }
+        .dx-sig.on .dx-sig-path { stroke-dashoffset: 0; }
+        .dx-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+        .dx-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: rgba(var(--ok-rgb), .16); border: 1px solid rgba(var(--ok-rgb), .45); color: var(--ok); }
+        .dx-fake-btn { display: inline-block; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+        .dx-pay { margin-top: 12px; }
+        .dx-pay b { font-size: 14px; }
+        .dx-pay .dx-meter { margin-top: 10px; height: 8px; border-radius: 99px; background: rgba(var(--accent-light-rgb), .14); overflow: hidden; }
+        .dx-pay .dx-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-main), var(--ok)); transition: width 1.5s ease; }
+        .dx-pay.on .dx-meter i { width: 100%; }
+
+        .dx-brief { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 700; color: var(--accent-light); }
+        .dx-agenda { margin-top: 12px; display: grid; gap: 8px; }
+        .dx-agenda li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: rgba(6, 13, 26, .55); border: 1px solid rgba(var(--accent-light-rgb), .14); font-size: 13px; }
+        .dx-agenda time { font-weight: 800; color: var(--accent-main); min-width: 44px; }
+        .dx-agenda em { margin-left: auto; font-style: normal; font-size: 11px; padding: 3px 10px; border-radius: 99px; background: rgba(var(--accent-rgb), .18); white-space: nowrap; }
+        .dx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .dx-chips .dx-badge { background: rgba(var(--accent-rgb), .14); border-color: rgba(var(--accent-light-rgb), .4); color: var(--accent-text); }
+        .dx-chips .dx-badge.ok { background: rgba(var(--ok-rgb), .16); border-color: rgba(var(--ok-rgb), .45); color: var(--ok); }
+        .dx-note { margin-top: 12px; font-size: 12px; opacity: .8; }
+
+        .dx-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .dx-kpis .dx-card p { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; opacity: .65; font-weight: 700; }
+        .dx-kpis .dx-card h4 { font-size: clamp(16px, 3.6vw, 24px); font-weight: 800; margin-top: 6px; }
+        .dx-chart-title { margin: 16px 0 8px; font-size: 12px; font-weight: 700; opacity: .75; }
+        .dx-bars { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding: 0 4px; border-bottom: 1px solid rgba(var(--accent-light-rgb), .2); }
+        .dx-bars div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; font-size: 10px; opacity: 1; }
+        .dx-bars i { display: block; width: 100%; max-width: 54px; height: 0; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, var(--accent-main), rgba(var(--accent-rgb), .25)); transition: height 1s cubic-bezier(.22, 1, .36, 1); }
+        .dx-bars div.on i { height: var(--h); }
+        .dx-bars span { opacity: .6; }
+
+        /* Étapes, bénéfices, fonctionnalités */
+        .dx-steps { display: grid; gap: 16px; margin-top: 34px; text-align: left; }
+        .dx-step { padding: 24px; border-radius: 26px; }
+        .dx-step-n { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 17px; background: rgba(var(--accent-rgb), .22); border: 1px solid rgba(var(--accent-light-rgb), .4); }
+        .dx-step h3, .dx-benefit h3 { margin-top: 14px; font-size: 17px; font-weight: 800; }
+        .dx-step p, .dx-benefit p { margin-top: 6px; font-size: 14px; opacity: .75; }
+        .dx-benefits { display: grid; gap: 16px; margin-top: 34px; text-align: left; }
+        .dx-benefit { padding: 26px; border-radius: 26px; }
+        .dx-benefit .ico { font-size: 32px; }
+        #grid { display: grid; gap: 16px; margin-top: 34px; text-align: left; }
+        #grid .glass-card { padding: 22px; border-radius: 24px; }
+        #grid .ico { font-size: 30px; }
+        #grid h3 { font-size: 16px; font-weight: 800; margin-top: 8px; }
+        #grid p { font-size: 13.5px; opacity: .75; margin-top: 6px; }
+
+        /* Tarifs */
+        .dx-pricing { position: relative; padding: 34px 20px; border-radius: 34px; }
+        .dx-bignote { display: inline-flex; gap: 10px; align-items: center; margin-top: 18px; padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: clamp(15px, 2.4vw, 19px); border: 1px solid rgba(var(--ok-rgb), .5); background: linear-gradient(135deg, rgba(var(--ok-rgb), .2), rgba(var(--accent-rgb), .1)); }
+        .dx-plans { display: grid; gap: 16px; margin-top: 34px; text-align: left; }
+        .dx-plan { padding: 24px; border-radius: 26px; display: flex; flex-direction: column; gap: 4px; }
+        .dx-plan .when { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--accent-light); }
+        .dx-plan .price { font-size: 44px; font-weight: 800; line-height: 1.05; margin-top: 8px; }
+        .dx-plan .price small { font-size: 15px; font-weight: 600; opacity: .7; }
+        .dx-plan .what { font-size: 14px; opacity: .8; margin-top: 4px; }
+        .dx-plan .tag { align-self: flex-start; margin-top: 12px; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; background: rgba(var(--ok-rgb), .16); border: 1px solid rgba(var(--ok-rgb), .45); color: var(--ok); }
+        .dx-plan .meter { margin-top: 16px; height: 8px; border-radius: 99px; background: rgba(var(--accent-light-rgb), .12); overflow: hidden; }
+        .dx-plan .meter i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-main), var(--ok)); }
+        .dx-plan.best { border-color: rgba(var(--ok-rgb), .7); box-shadow: inset 0 1px 2px rgba(255,255,255,.4), 0 18px 46px -10px rgba(var(--ok-rgb), .32); }
+        .dx-plan .ribbon { position: absolute; top: 14px; right: 14px; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: var(--ok); color: #03231a; }
+        .dx-sim { max-width: 640px; margin: 34px auto 0; padding: 26px; border-radius: 26px; text-align: left; }
+        .dx-sim h3 { font-size: 18px; font-weight: 800; }
+        .dx-sim-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; font-size: 14px; }
+        .dx-sim input[type=range] { width: 100%; margin-top: 16px; accent-color: #38bdf8; }
+        .dx-sim-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+        .dx-sim-out .dx-card span { display: block; font-size: 12px; opacity: .65; }
+        .dx-sim-out .dx-card strong { display: block; font-size: 22px; margin-top: 4px; }
+        .dx-sim-save { margin-top: 14px; text-align: center; font-weight: 800; color: var(--ok); font-size: 17px; }
+        .dx-pay-cta { margin-top: 30px; text-align: center; }
+        .dx-pay-cta p { margin-top: 12px; font-size: 13px; opacity: .7; }
+
+        /* FAQ */
+        .dx-faq { max-width: 780px; margin: 30px auto 0; display: grid; gap: 12px; text-align: left; }
+        .dx-faq details { padding: 4px 20px; border-radius: 20px; }
+        .dx-faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; }
+        .dx-faq summary::-webkit-details-marker { display: none; }
+        .dx-faq summary::after { content: "+"; font-size: 20px; color: var(--accent-main); line-height: 1; }
+        .dx-faq details[open] summary::after { content: "–"; }
+        .dx-faq details p { padding: 0 0 18px; font-size: 14px; opacity: .8; }
+
+        /* Appel final, pied de page, barre mobile */
+        .dx-final { padding: 44px 22px; border-radius: 34px; text-align: center; }
+        .dx-final h2 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; }
+        .dx-final p { margin: 12px auto 0; max-width: 560px; opacity: .8; }
+        .dx-foot { padding: 30px 0 90px; text-align: center; font-size: 12px; opacity: .6; }
+        .dx-sticky { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px 10px 18px; border-radius: 999px; }
+        .dx-sticky span { font-size: 12px; font-weight: 700; line-height: 1.25; }
+        .dx-sticky span small { display: block; font-weight: 500; opacity: .7; }
+        .dx-sticky .btn-crystal { padding: 11px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+
+        @media (min-width: 640px) {
+            .dx-plans { grid-template-columns: 1fr 1fr; }
+            .dx-steps { grid-template-columns: 1fr 1fr; }
+            #grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (min-width: 768px) {
+            .dx-nav-links { display: flex; }
+            .dx-sticky { display: none; }
+            .dx-foot { padding-bottom: 40px; }
+            .dx-benefits { grid-template-columns: repeat(3, 1fr); }
+            .dx-pricing { padding: 48px 36px; }
+            .dx-demo { grid-template-columns: 250px 1fr; align-items: start; }
+            .dx-tabs { flex-direction: column; overflow: visible; }
+            .dx-tab { min-width: 0; }
+        }
+        @media (min-width: 1024px) {
+            .dx-plans { grid-template-columns: repeat(4, 1fr); }
+            .dx-steps { grid-template-columns: repeat(4, 1fr); }
+            #grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 767px) {
+            .dx-stage { height: 470px; }
+            .dx-section { padding: 44px 0; }
+            .dx-qh, .dx-qr { grid-template-columns: 1fr 52px 84px; font-size: 12px; }
+            .dx-bars { height: 150px; }
+        }
+
+        /* ===== Relances d'impayés + facture électronique ===== */
+        .dx-duo { display: grid; gap: 16px; margin-top: 34px; text-align: left; }
+        @media (min-width: 768px) { .dx-duo { grid-template-columns: 1fr 1fr; } }
+        .dx-duo .dx-benefit { padding: 26px; }
+        .dx-duo ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+        .dx-duo li { position: relative; padding-left: 26px; font-size: 14px; line-height: 1.5; opacity: .88; }
+        .dx-duo li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: var(--accent-light); font-weight: 800; }
+        .dx-duo .dx-note { margin-top: 14px; font-size: 12px; opacity: .65; }
+
+        /* ===== Mobile : page plus aérée (le bureau reste inchangé) ===== */
+        .dx-more { display: none; }
+        @media (max-width: 767px) {
+            .dx-m-hide { display: none !important; }
+            .dx-section { padding: 36px 0 14px; }
+            .dx-lead { font-size: 15px; }
+            .dx-reassure { gap: 6px 12px; }
+            .dx-step p, .dx-benefit p, #grid p { font-size: 13px; }
+            #grid { gap: 12px; margin-top: 24px; }
+            #grid .glass-card { padding: 16px 18px; border-radius: 20px; }
+            #grid.dx-collapsed > div:nth-child(n+7) { display: none; }
+            .dx-faq.dx-collapsed > details:nth-child(n+6) { display: none; }
+            .dx-more { display: block; margin: 18px auto 0; padding: 12px 22px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text-primary); background: rgba(255,255,255,.08); border: 1px solid rgba(var(--accent-light-rgb), .35); }
+            .dx-plans { gap: 12px; margin-top: 22px; }
+            .dx-plan { padding: 18px 20px; border-radius: 22px; }
+            .dx-plan .price { font-size: 36px; margin-top: 4px; }
+            .dx-plan .tag, .dx-plan .meter { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .ambient-orb-1, .ambient-orb-2, .dx-mic, .dx-spin { animation: none; }
+            .dx-scene [data-at], .dx-sig-path, .dx-bars i, .dx-pay .dx-meter i { transition: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="ambient-orb-1"></div><div class="ambient-orb-2"></div>
+
+<div class="dx-wrap">
+  <div id="expired" class="hidden glass-card">Votre abonnement est arrivé à échéance. Renouvelez-le pour retrouver votre espace.</div>
+
+  <nav class="dx-nav liquid-glass" aria-label="Navigation principale">
+    <a href="#haut" class="dx-logo"><span class="dx-logo-mark"><img src="logo.png" alt="Logo DevisExpress IA" class="logo-img" width="34" height="34" decoding="async"></span><span class="theme-text-soft">DevisExpress IA</span></a>
+    <div class="dx-nav-links">
+      <a href="#demo">Démo</a>
+      <a href="#fonctionnement">Fonctionnement</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#faq">Questions</a>
+    </div>
+    <div class="dx-nav-right"><a href="connexion.html" class="dx-nav-login">Connexion</a><a href="paiement.html" class="btn-crystal">Essai gratuit</a></div>
+  </nav>
+
+  <header class="dx-hero" id="haut">
+    <span class="dx-eyebrow glass-card theme-text-accent">Conçu pour les artisans</span>
+    <h1>Vos devis signés et payés,<br><span class="theme-text-accent">en quelques secondes.</span></h1>
+    <p class="dx-sub">DevisExpress IA réunit devis, signature, acompte, agenda et suivi de votre activité dans une seule application. Dictez sur le chantier, le client signe et paie l'acompte sur place. Les factures impayées, elles, se relancent en un appui.</p>
+    <div class="dx-promo dx-m-hide"><span aria-hidden="true">🎁</span> Fidélité récompensée : votre abonnement baisse jusqu'à -37&nbsp;% à vie</div>
+    <div class="dx-cta-row">
+      <a href="paiement.html" class="btn-crystal dx-btn-lg">🚀 Essayer gratuitement 14 jours</a>
+      <a href="#demo" class="dx-btn-ghost">▶ Voir l'application en action</a>
+    </div>
+    <p class="dx-reassure"><span>Sans carte bancaire</span><span>Sans engagement</span><span>Résiliable à tout moment</span></p>
+    <div class="dx-teaser dx-m-hide" aria-label="Aperçu des tarifs">
+      <span class="pill-chip">0 € pendant 14 jours</span><span class="dx-arrow">→</span>
+      <span class="pill-chip">19 € / mois</span><span class="dx-arrow">→</span>
+      <span class="pill-chip">15 € après 12 mois</span><span class="dx-arrow">→</span>
+      <span class="pill-chip dx-ok" style="border-color:rgba(110,231,183,.5)">12 € après 24 mois</span>
+    </div>
+  </header>
+
+  <!-- DÉMO ANIMÉE -->
+  <section class="dx-section dx-center" id="demo">
+    <span class="dx-eyebrow glass-card theme-text-accent">Démo</span>
+    <h2 class="dx-h2">Voyez l'application travailler pour vous</h2>
+    <p class="dx-lead">Quatre moments clés d'une journée d'artisan, en moins d'une minute.</p>
+
+    <div class="dx-demo">
+      <div class="dx-tabs" role="tablist" aria-label="Scénarios de démonstration">
+        <button class="dx-tab nav-item" role="tab" type="button"><span class="dx-tab-n">1</span><span><strong>Devis à la voix</strong><small>Vous dictez, l'IA structure le devis.</small></span></button>
+        <button class="dx-tab nav-item" role="tab" type="button"><span class="dx-tab-n">2</span><span><strong>Signature &amp; acompte</strong><small>Le client signe et paie sur place.</small></span></button>
+        <button class="dx-tab nav-item" role="tab" type="button"><span class="dx-tab-n">3</span><span><strong>Agenda &amp; envois</strong><small>Chantiers, itinéraire, WhatsApp, SMS, e-mail.</small></span></button>
+        <button class="dx-tab nav-item" role="tab" type="button"><span class="dx-tab-n">4</span><span><strong>Tableau de bord</strong><small>Chiffre d'affaires et devis d'un coup d'œil.</small></span></button>
+      </div>
+
+      <div>
+        <div class="dx-screen liquid-glass">
+          <div class="dx-screen-bar"><span class="dx-dot"></span><span class="dx-dot"></span><span class="dx-dot"></span><span>DevisExpress IA</span><span id="dx-scene-title"></span></div>
+          <div class="dx-stage">
+
+            <!-- Scène 1 : devis à la voix -->
+            <div class="dx-scene" data-dur="9800" data-video="videos/demo-devis-voix.mp4">
+              <div class="dx-card dx-voice">
+                <div class="dx-mic" data-at="0" aria-hidden="true">🎤</div>
+                <div>
+                  <span class="dx-label" data-at="0">Dictée en cours…</span>
+                  <p class="dx-type" data-at="300" data-speed="26" data-text="« Salle de bain : dépose de l'ancienne baignoire, douche à l'italienne 120 par 90, carrelage sol et murs 12 mètres carrés, nouveau meuble vasque. »"></p>
+                </div>
+              </div>
+              <div class="dx-ai" data-at="4200" data-until="5000"><span class="dx-spin"></span> L'IA structure votre devis…</div>
+              <div class="dx-quote">
+                <div class="dx-qh" data-at="4900"><span>Prestation</span><span>Qté</span><span>Montant HT</span></div>
+                <div class="dx-qr" data-at="5300"><span>Dépose ancienne baignoire</span><span>1</span><span>180,00 €</span></div>
+                <div class="dx-qr" data-at="5900"><span>Douche à l'italienne 120×90</span><span>1</span><span>1 450,00 €</span></div>
+                <div class="dx-qr" data-at="6500"><span>Carrelage sol et murs</span><span>12 m²</span><span>780,00 €</span></div>
+                <div class="dx-qr" data-at="7100"><span>Meuble vasque + robinetterie</span><span>1</span><span>420,00 €</span></div>
+                <div class="dx-qtotal" data-at="7900"><span>Total TTC <small>dont TVA 10 % : 283,00 €</small></span><strong>3 113,00 €</strong></div>
+              </div>
+            </div>
+
+            <!-- Scène 2 : signature et acompte -->
+            <div class="dx-scene" data-dur="9600" data-video="videos/demo-signature-acompte.mp4">
+              <div class="dx-card dx-doc" data-at="0">
+                <div><b>Devis n° D-042 · Salle de bain</b><small>M. Dupont · validité 30 jours</small></div>
+                <strong>3 113,00 € TTC</strong>
+              </div>
+              <div class="dx-sig" data-at="800">
+                <small>Signature du client, au doigt sur l'écran</small>
+                <svg viewBox="0 0 300 86" preserveAspectRatio="none" role="img" aria-label="Exemple de signature manuscrite du client"><path class="dx-sig-path" d="M12 58 C 28 8, 52 8, 58 48 S 82 82, 98 38 S 124 12, 140 48 S 176 78, 196 34 S 236 18, 288 54"/></svg>
+              </div>
+              <div class="dx-row">
+                <span class="dx-fake-btn btn-crystal" data-at="3900">Valider la signature</span>
+                <span class="dx-badge" data-at="4600">✓ Devis signé</span>
+              </div>
+              <div class="dx-card dx-pay" data-at="5300">
+                <b>💳 Acompte de 30 % : 933,90 €</b>
+                <div style="font-size:12px;opacity:.7;margin-top:2px">Paiement par carte sur votre téléphone</div>
+                <div class="dx-meter"><i></i></div>
+              </div>
+              <div class="dx-row">
+                <span class="dx-badge" data-at="7000">✓ Acompte encaissé : chantier confirmé</span>
+              </div>
+            </div>
+
+            <!-- Scène 3 : agenda et envois -->
+            <div class="dx-scene" data-dur="9000" data-video="videos/demo-agenda-envois.mp4">
+              <div class="dx-brief" data-at="0">☀️ Briefing du jour : 3 chantiers, 1 acompte à encaisser</div>
+              <ul class="dx-agenda">
+                <li data-at="800"><time>08:00</time><span>M. Dupont · Salle de bain</span><em>📍 Itinéraire Google Maps</em></li>
+                <li data-at="1600"><time>11:00</time><span>Mme Martin · Fuite sous évier</span></li>
+                <li data-at="2400"><time>14:30</time><span>M. Bernard · Chauffe-eau</span></li>
+              </ul>
+              <div class="dx-brief" style="margin-top:16px" data-at="3600">📲 Envoi du devis au client</div>
+              <div class="dx-chips">
+                <span class="dx-badge" data-at="4000">WhatsApp</span>
+                <span class="dx-badge" data-at="4500">SMS</span>
+                <span class="dx-badge" data-at="5000">E-mail</span>
+                <span class="dx-badge ok" data-at="5800">✓ Journal des envois à jour</span>
+              </div>
+              <p class="dx-note" data-at="6800">🧹 Chantier terminé : il disparaît automatiquement de l'agenda.</p>
+            </div>
+
+            <!-- Scène 4 : tableau de bord -->
+            <div class="dx-scene" data-dur="8000" data-video="videos/demo-tableau-de-bord.mp4">
+              <div class="dx-kpis">
+                <div class="dx-card" data-at="0"><p>Chiffre d'affaires</p><h4 class="dx-ok" data-at="200" data-count="18450" data-cdur="1800" data-suffix=" €">0 €</h4></div>
+                <div class="dx-card" data-at="300"><p>Devis en attente</p><h4 class="theme-text-accent" data-at="500" data-count="7280" data-cdur="1800" data-suffix=" €">0 €</h4></div>
+                <div class="dx-card" data-at="600"><p>Chantiers planifiés</p><h4 data-at="800" data-count="6" data-cdur="1200" data-suffix="">0</h4></div>
+              </div>
+              <p class="dx-chart-title" data-at="1200">Évolution du chiffre d'affaires</p>
+              <div class="dx-bars" aria-hidden="true">
+                <div data-at="1500" style="--h:28%"><i></i><span>Jan</span></div>
+                <div data-at="1800" style="--h:42%"><i></i><span>Fév</span></div>
+                <div data-at="2100" style="--h:38%"><i></i><span>Mar</span></div>
+                <div data-at="2400" style="--h:60%"><i></i><span>Avr</span></div>
+                <div data-at="2700" style="--h:74%"><i></i><span>Mai</span></div>
+                <div data-at="3000" style="--h:92%"><i></i><span>Juin</span></div>
+              </div>
+            </div>
+
+          </div>
+          <div class="dx-controls" id="dx-controls">
+            <button type="button" id="dx-play" class="btn-crystal dx-play" aria-label="Lecture / pause">⏸</button>
+            <input type="range" id="dx-seek" class="dx-seek" min="0" max="1000" value="0" aria-label="Position dans la démonstration">
+            <span id="dx-time">0:00 / 0:10</span>
+          </div>
+        </div>
+        <p class="dx-caption">Démonstration illustrée avec des données fictives.</p>
+      </div>
+    </div>
+
+    <div class="dx-cta-row"><a href="paiement.html" class="btn-crystal dx-btn-lg">Essayer gratuitement 14 jours</a></div>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE -->
+  <section class="dx-section dx-center" id="fonctionnement">
+    <span class="dx-eyebrow glass-card theme-text-accent">Fonctionnement</span>
+    <h2 class="dx-h2">Du chantier à l'encaissement, en 4 étapes</h2>
+    <p class="dx-lead">Plus de soirées perdues à retaper vos devis : tout se fait sur place, depuis votre téléphone.</p>
+    <div class="dx-steps">
+      <div class="dx-step glass-card"><div class="dx-step-n">1</div><h3>Vous dictez</h3><p>Décrivez les travaux à voix haute pendant que vous avez les mains prises. Vos prestations habituelles se choisissent en un clic.</p></div>
+      <div class="dx-step glass-card"><div class="dx-step-n">2</div><h3>L'IA chiffre</h3><p>Prestations, quantités et montants sont structurés automatiquement dans un devis professionnel, prêt à être présenté.</p></div>
+      <div class="dx-step glass-card"><div class="dx-step-n">3</div><h3>Le client signe et paie</h3><p>Signature au doigt sur l'écran, puis acompte de 30 % par carte : le chantier est confirmé avant même votre départ.</p></div>
+      <div class="dx-step glass-card"><div class="dx-step-n">4</div><h3>Vous suivez</h3><p>Agenda, briefing du matin, factures, tableau de bord et export pour votre comptable : tout est au même endroit.</p></div>
+    </div>
+  </section>
+
+  <!-- BÉNÉFICES -->
+  <section class="dx-section dx-center dx-m-hide">
+    <span class="dx-eyebrow glass-card theme-text-accent">Pourquoi DevisExpress IA</span>
+    <h2 class="dx-h2">Plus de temps sur les chantiers, moins sur la paperasse</h2>
+    <div class="dx-benefits">
+      <div class="dx-benefit glass-card"><div class="ico">⏱️</div><h3>Gagnez du temps</h3><p>Fini la saisie le soir : le devis se dicte et se structure sur place, en quelques secondes.</p></div>
+      <div class="dx-benefit glass-card"><div class="ico">💶</div><h3>Soyez payé plus vite</h3><p>Le client signe et verse un acompte de 30 % immédiatement. Moins de devis qui traînent, plus de chantiers confirmés.</p></div>
+      <div class="dx-benefit glass-card"><div class="ico">🛡️</div><h3>Restez serein</h3><p>Vos données sont sauvegardées en ligne et protégées, le paiement est géré par Stripe, et le registre RGPD se génère tout seul à partir de votre activité.</p></div>
+    </div>
+  </section>
+
+  <!-- RELANCES D'IMPAYÉS + FACTURE ÉLECTRONIQUE -->
+  <section class="dx-section dx-center" id="impayes-facture-electronique">
+    <span class="dx-eyebrow glass-card theme-text-accent">Deux soucis en moins</span>
+    <h2 class="dx-h2">Être payé sans courir après vos clients, et prêt pour la facture électronique</h2>
+    <div class="dx-duo">
+      <div class="dx-benefit glass-card"><div class="ico">💶</div><h3>Les impayés, relancés en un appui</h3>
+        <ul>
+          <li>Devis sans réponse et factures en retard repérés pour vous (devis à J+3 et J+7, factures à J+7 et J+15).</li>
+          <li>Le message est déjà rédigé : e-mail, WhatsApp ou SMS, un appui suffit.</li>
+          <li>Pénalités de retard et indemnité de recouvrement déjà mentionnées sur vos factures.</li>
+        </ul>
+      </div>
+      <div class="dx-benefit glass-card"><div class="ico">🧾</div><h3>Facture électronique 2027, sans prise de tête</h3>
+        <ul>
+          <li>Chaque facture est vérifiée avant l'envoi : l'application vous signale ce qui manque (mentions, SIREN du client, IBAN).</li>
+          <li>Le fichier au format européen est préparé pour vous, ainsi que l'export pour vos clients particuliers (e-reporting).</li>
+          <li>Une liste de contrôle vous montre où vous en êtes avant le 1er septembre 2027.</li>
+        </ul>
+        <p class="dx-note">Pour l'envoi officiel, la loi impose une plateforme agréée par l'État, que vous choisissez librement.</p>
+      </div>
+    </div>
+    <div class="dx-cta-row" style="margin-top:26px"><a href="paiement.html" class="btn-crystal dx-btn-lg">🚀 Essayer gratuitement 14 jours</a></div>
+  </section>
+
+  <!-- FONCTIONNALITÉS -->
+  <section class="dx-section dx-center" id="fonctionnalites">
+    <span class="dx-eyebrow glass-card theme-text-accent">Fonctionnalités</span>
+    <h2 class="dx-h2">Tout ce dont vous avez besoin, déjà inclus</h2>
+    <p class="dx-lead">Une seule formule, toutes les fonctionnalités, aucune option payante.</p>
+    <div id="grid" class="dx-collapsed"></div>
+    <button type="button" class="dx-more" id="grid-more" aria-expanded="false" aria-controls="grid">Voir toutes les fonctionnalités</button>
+  </section>
+
+  <!-- POURQUOI RESTER -->
+  <section class="dx-section dx-center" id="rester">
+    <span class="dx-eyebrow glass-card theme-text-accent">Un outil qui rapporte</span>
+    <h2 class="dx-h2">Il se rembourse avec un seul client de plus</h2>
+    <p class="dx-lead">DevisExpress ne fait pas que produire des documents : il vous fait gagner des chantiers, tous les mois.</p>
+    <div class="dx-benefits">
+      <div class="dx-benefit glass-card"><div class="ico">🔁</div><h3>Les clients reviennent</h3><p>Chaque entretien annuel (chaudière, clim, ramonage) déclenche un rappel au bon moment. Des chantiers récurrents sans prospection.</p></div>
+      <div class="dx-benefit glass-card"><div class="ico">⭐</div><h3>Plus d'avis, plus d'appels</h3><p>Une demande d'avis Google après chaque chantier : une meilleure note, donc de nouveaux clients.</p></div>
+      <div class="dx-benefit glass-card"><div class="ico">📒</div><h3>Votre fichier clients vous appartient</h3><p>Annuaire, historique des visites et sauvegarde en ligne : plus vous l'utilisez, plus il a de valeur, et vous pouvez l'exporter à tout moment.</p></div>
+      <div class="dx-benefit glass-card dx-m-hide"><div class="ico">💸</div><h3>Un prix qui baisse</h3><p>19 € par mois, puis 15 € après un an et 12 € après deux ans : jusqu'à -37&nbsp;% à vie.</p></div>
+    </div>
+  </section>
+
+  <!-- TARIFS -->
+  <section class="dx-section" id="tarifs">
+    <div class="dx-pricing liquid-glass dx-center">
+      <span class="dx-eyebrow glass-card theme-text-accent">Tarifs</span>
+      <h2 class="dx-h2">Un abonnement qui baisse avec le temps</h2>
+      <div class="dx-bignote dx-m-hide">🎁 Fidélité récompensée : votre abonnement baisse jusqu'à -37&nbsp;% à vie</div>
+
+      <div class="dx-plans">
+        <div class="dx-plan glass-card">
+          <span class="when">Pendant 2 semaines</span>
+          <span class="price dx-ok">0 €</span>
+          <span class="what">Essai sans engagement, sans CB exigée</span>
+          <span class="tag">Gratuit</span>
+          <div class="meter" aria-hidden="true"><i style="width:4%"></i></div>
+        </div>
+        <div class="dx-plan glass-card">
+          <span class="when">Mois 2</span>
+          <span class="price theme-text-accent">19 €<small> / mois</small></span>
+          <span class="what">Prix normal, sans engagement</span>
+          <span class="tag" style="background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-light-rgb),.4);color:var(--accent-light)">Sans engagement</span>
+          <div class="meter" aria-hidden="true"><i style="width:100%"></i></div>
+        </div>
+        <div class="dx-plan glass-card">
+          <span class="when">Après 12 mois</span>
+          <span class="price theme-text-accent">15 €<small> / mois</small></span>
+          <span class="what">Remise fidélité -21&nbsp;%, à vie</span>
+          <span class="tag">-21 %</span>
+          <div class="meter" aria-hidden="true"><i style="width:86%"></i></div>
+        </div>
+        <div class="dx-plan glass-card best">
+          <span class="ribbon">Meilleur tarif</span>
+          <span class="when">Après 24 mois</span>
+          <span class="price dx-ok">12 €<small> / mois</small></span>
+          <span class="what">Remise fidélité -37&nbsp;%, à vie</span>
+          <span class="tag">-37 %</span>
+          <div class="meter" aria-hidden="true"><i style="width:76%"></i></div>
+        </div>
+      </div>
+
+      <div class="dx-sim glass-card dx-m-hide">
+        <h3>Combien allez-vous économiser ?</h3>
+        <div class="dx-sim-row"><label for="sim">Durée de votre abonnement</label><strong id="sim-label">3 ans</strong></div>
+        <input type="range" id="sim" min="1" max="60" value="36" step="1" aria-describedby="sim-label">
+        <div class="dx-sim-out">
+          <div class="dx-card"><span>Sans remise (19 € / mois)</span><strong id="sim-flat">684 €</strong></div>
+          <div class="dx-card"><span>Avec DevisExpress IA</span><strong class="dx-ok" id="sim-real">552 €</strong></div>
+        </div>
+        <p class="dx-sim-save" id="sim-save">Vous économisez 132 €</p>
+      </div>
+
+      <div class="dx-pay-cta">
+        <a href="paiement.html" class="btn-crystal dx-btn-lg">🚀 Démarrer mes 14 jours gratuits</a>
+        <p>Sans carte bancaire · Sans engagement · Paiement sécurisé par Stripe</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="dx-section dx-center" id="faq">
+    <span class="dx-eyebrow glass-card theme-text-accent">Questions fréquentes</span>
+    <h2 class="dx-h2">Vous vous demandez peut-être…</h2>
+    <div class="dx-faq dx-collapsed" id="faq-list">
+      <details class="glass-card"><summary>Ai-je besoin d'une carte bancaire pour l'essai ?</summary><p>Non. Les 14 premiers jours sont gratuits, sans engagement et sans carte bancaire. Vous testez toutes les fonctionnalités sans rien saisir d'autre que votre e-mail.</p></details>
+      <details class="glass-card"><summary>Comment sont relancés les clients qui ne paient pas ?</summary><p>L'application repère les devis restés sans réponse et les factures en retard, puis prépare un message poli prêt à partir : un appui pour l'envoyer par e-mail, WhatsApp ou SMS. Quand le client a payé, vous marquez la facture payée et elle sort des relances. L'envoi reste sous votre contrôle : rien n'est envoyé à votre place.</p></details>
+      <details class="glass-card"><summary>L'application gère-t-elle la facturation électronique obligatoire ?</summary><p>Elle prépare vos factures au format électronique européen (XML EN 16931), vérifie les mentions obligatoires, suit les statuts de vos factures et exporte l'e-reporting pour vos clients particuliers. Pour l'envoi et la réception officiels, la loi impose une plateforme agréée par l'État : vous la choisissez librement, l'application s'y prépare. Réception obligatoire depuis le 1er septembre 2026, émission à partir du 1er septembre 2027 pour les TPE/PME.</p></details>
+      <details class="glass-card"><summary>Puis-je refaire un essai gratuit avec une autre adresse ?</summary><p>L'essai gratuit est limité à une personne et une entreprise : une adresse e-mail déjà utilisée (même avec un « + » ou des points en plus), un e-mail jetable ou un SIREN déjà inscrit donnent directement accès à l'abonnement à 19 € par mois. L'adresse e-mail doit être confirmée.</p></details>
+      <details class="glass-card"><summary>Que se passe-t-il à la fin des 14 jours ?</summary><p>Si l'application vous convient, vous ajoutez votre carte pour continuer à 19 € par mois. Sinon, l'essai s'arrête simplement : aucun prélèvement n'est effectué.</p></details>
+      <details class="glass-card"><summary>Comment fonctionne la remise fidélité ?</summary><p>Après 12 mois d'abonnement, votre tarif passe automatiquement à 15 € par mois (-21 %), puis à 12 € par mois (-37 %) après 24 mois. Ces remises sont acquises à vie, sans démarche de votre part.</p></details>
+      <details class="glass-card"><summary>Suis-je engagé sur une durée ?</summary><p>Non. L'abonnement est sans engagement : vous pouvez le résilier à tout moment depuis les paramètres ou le portail de paiement.</p></details>
+      <details class="glass-card"><summary>Puis-je l'utiliser sur mon téléphone, sur le chantier ?</summary><p>Oui, l'application est pensée pour le mobile : dictée vocale, signature au doigt, encaissement de l'acompte et itinéraire Google Maps depuis votre poche.</p></details>
+      <details class="glass-card"><summary>Mes données sont-elles protégées ?</summary><p>Vos devis, factures et clients sont conservés sur votre appareil et sauvegardés en ligne dans votre compte, pour les retrouver sur un autre téléphone ou après un changement d'appareil. Les données de carte sont saisies chez Stripe uniquement et ne passent jamais par nos serveurs. Vous pouvez exporter ou supprimer vos données à tout moment, conformément au RGPD.</p></details>
+      <details class="glass-card"><summary>L'assistant vocal comprend-il vraiment mes demandes ?</summary><p>Il comprend les demandes courantes du métier : planifier un chantier, créer un client, un rappel d'entretien, marquer un chantier terminé, interroger le planning, appeler ou lancer l'itinéraire. Il ne devine jamais : il vous dit ce qui n'est pas enregistré. Ce n'est pas un chatbot libre ; la dictée dépend de la reconnaissance vocale de votre navigateur.</p></details>
+      <details class="glass-card"><summary>Est-ce rapide sur mon téléphone ?</summary><p>Oui : l'application est allégée pour les téléphones (pas d'animation permanente, modules lourds chargés seulement quand vous en avez besoin) et s'installe sur l'écran d'accueil.</p></details>
+      <details class="glass-card"><summary>Ça marche sans réseau, et sur l'écran d'accueil ?</summary><p>Oui. Après une première visite en ligne, vous pouvez installer l'application sur votre téléphone et continuer à créer devis et factures sans réseau ; tout se synchronise au retour de la connexion.</p></details>
+      <details class="glass-card"><summary>La signature a-t-elle une valeur légale ?</summary><p>C'est une signature électronique « simple » au sens du règlement européen eIDAS : date et heure, empreinte du document et identité du signataire sont conservées. Elle est recevable comme preuve pour un devis de chantier.</p></details>
+      <details class="glass-card"><summary>Suis-je en règle avec le RGPD ?</summary><p>L'application génère votre registre des traitements, tient un journal des consentements horodaté, purge les fiches inactives depuis 3 ans après avertissement et permet l'export ou la suppression d'une fiche. Ces documents sont des modèles : faites-les valider si besoin.</p></details>
+    </div>
+    <button type="button" class="dx-more" id="faq-more" aria-expanded="false" aria-controls="faq-list">Voir toutes les questions</button>
+  </section>
+
+  <!-- APPEL FINAL -->
+  <section class="dx-section" style="padding-top:20px">
+    <div class="dx-final liquid-glass">
+      <h2>Prêt à faire signer votre prochain devis en quelques secondes ?</h2>
+      <p>Fidélité récompensée : votre abonnement baisse jusqu'à -37&nbsp;% à vie. Les 14 premiers jours sont offerts, sans carte bancaire.</p>
+      <div class="dx-cta-row"><a href="paiement.html" class="btn-crystal dx-btn-lg">🚀 Essayer gratuitement 14 jours</a></div>
+    </div>
+  </section>
+
+  <footer class="dx-foot">© DevisExpress IA · Paiement sécurisé par Stripe<br><a href="mentions-legales.html">Mentions légales</a> · <a href="cgv.html">Conditions générales de vente</a> · <a href="confidentialite.html">Politique de confidentialité</a> · <a href="#" data-cookie-settings>Gérer mes cookies</a></footer>
+</div>
+
+<div class="dx-sticky liquid-glass" id="dx-sticky">
+  <span>14 jours gratuits<small>Sans CB · puis 19 € / mois</small></span>
+  <a href="paiement.html" class="btn-crystal">Essayer</a>
+</div>
+
+<script>
+        var SUB='devisExpressPro_subscription_v1', APPKEY='devisExpressPro_state_v1', APP_URL='SaaS18h37.html';
+        function getSub(){try{return JSON.parse(localStorage.getItem(SUB)||'null');}catch(e){return null;}}
+        function isActive(s){return !!(s&&s.validUntil&&Date.now()<=new Date(s.validUntil).getTime());}
+        /* Avec le back-end : l'état vient du serveur. Sans back-end (hébergement statique) : repli sur le stockage local. */
+        function getStatus(){return fetch('/api/status',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){var s=getSub();return {state:isActive(s)?'active':(s?'expired':'none'),local:true};});}
+
+  getStatus().then(function(st){
+    if(st.state==='active'){location.replace(APP_URL);}
+    else if(st.state==='expired'){document.getElementById('expired').classList.remove('hidden');}
+  });
+
+  /* Fonctionnalités */
+  var F=[["🎙️", "Devis à la voix", "Dictez votre devis : l'IA structure prestations, quantités et montants pendant que vous avez les mains prises."], ["📄", "Devis et factures PDF", "Documents professionnels générés en un clic, prêts à être téléchargés ou envoyés."], ["✍️", "Signature sur place", "Le client signe directement sur l'écran : plus d'aller-retour de papiers."], ["💳", "Acompte en ligne", "Encaissez un acompte de 30 % pour confirmer le chantier dès la signature."], ["💶", "Relances d'impayés", "Devis sans réponse et factures en retard repérés pour vous, avec un message prêt à envoyer par e-mail, WhatsApp ou SMS."], ["🧾", "Facturation électronique", "Factures au format XML européen, contrôle des mentions obligatoires, statuts, e-reporting et factures reçues : prêt pour la réforme 2026-2027."], ["📲", "Envoi multicanal", "Partagez vos documents par WhatsApp, SMS ou e-mail, avec journal des envois."], ["📅", "Agenda de chantiers", "Planifiez vos interventions, itinéraire Google Maps inclus, suppression automatique en fin de chantier."], ["☀️", "Briefing quotidien", "Chaque matin, le récapitulatif de votre journée et de vos encaissements."], ["🔔", "Notifications intelligentes", "Paiements, signatures et fins de chantier, dans l'application et par e-mail si vous le souhaitez."], ["📊", "Tableau de bord", "Suivez votre chiffre d'affaires et l'état de vos devis d'un coup d'œil."], ["⚡", "Prestations fréquentes", "Vos lignes habituelles en un clic pour composer un devis en quelques secondes."], ["🧾", "Export comptable", "Exportez vos données pour votre comptable, avec les clients pseudonymisés."], ["🛡️", "Conforme RGPD", "Export de vos données et suppression définitive à tout moment, depuis les paramètres."], ["🌍", "3 langues, thèmes", "Interface en français, anglais et espagnol, avec plusieurs thèmes visuels."]];
+  F=F.concat([["💡", "Idées d'amélioration", "Une rubrique pour nous écrire ce qui vous manque : vos idées guident les prochaines mises à jour. Menu allégé et petits sons de confirmation (désactivables)."],["📒", "Annuaire clients", "Chaque client a sa fiche : coordonnées, nombre de visites, détail de chaque intervention et contrôle de conformité. Créée automatiquement depuis vos devis."],["📞", "Appeler, SMS, e-mail, itinéraire", "Depuis la fiche, un seul clic pour appeler, envoyer un SMS ou un e-mail, ou ouvrir l'itinéraire jusqu'au chantier."],["🔧", "Rappels d'entretien", "Chaudière tous les ans, clim, ramonage… L'application vous prévient au bon moment avec un message prêt à envoyer : un levier de chiffre d'affaires récurrent. Activable, désactivable, fréquence au choix."],["⭐", "Avis Google après chantier", "Une demande d'avis prête à envoyer dès que le chantier est terminé, pour faire monter votre note et vos appels."],["📥", "Import de contacts", "Remplissez l'annuaire en une fois depuis le répertoire de votre téléphone ou un fichier CSV / vCard, avec détection des doublons."],["🎙️", "Assistant vocal pour tout", "Dites « mets-moi demain à 10 h un chantier chez Martin » : c'est fait, et l'assistant vous signale ce qui manque (adresse, téléphone…). Clients, rappels, chantiers terminés, appels, itinéraires, devis : tout se pilote à la voix."], ["📅", "Planning des chantiers", "Vue semaine, mois ou liste. Touchez un chantier : client, téléphone, adresse, accès, devis lié et notes sont réunis dans une fiche, avec appel, SMS et itinéraire en un clic."], ["🔗", "Signature à distance", "Envoyez un lien : le client lit, signe au doigt et verse l'acompte, sans application à installer."],["🧾", "Avoirs, Factur-X, export comptable", "Avoirs, factures au format Factur-X, exports FEC et CSV pour votre comptable."],["☁️", "Sauvegarde en ligne multi-appareils", "Retrouvez vos données sur tous vos appareils ; un téléphone perdu n'est plus un drame."],["📲", "Installable, même sans réseau", "Ajoutez l'application à l'écran d'accueil. Hors ligne, sur un chantier sans réseau, vous continuez à travailler (après une première visite en ligne)."],["🛡️", "Registre RGPD automatique", "Registre des traitements pré-rempli, journal des consentements daté et horodaté, purge des fiches inactives depuis 3 ans après avertissement."],["🏗️", "Rappels d'assurance", "Décennale et responsabilité civile : vous êtes prévenu avant l'échéance, et alerté sur vos devis si l'une est expirée."],["✉️", "Accompagnement pendant l'essai", "Des e-mails utiles pendant vos 14 jours pour bien démarrer et tirer parti de l'application."]]);
+  document.getElementById('grid').innerHTML=F.map(function(f){return '<div class="glass-card"><div class="ico">'+f[0]+'</div><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div>';}).join('');
+
+  /* Mobile : boutons « Voir plus » (sans effet sur le bureau, où tout reste affiché) */
+  [['grid-more','grid','Voir toutes les fonctionnalités','Réduire la liste'],['faq-more','faq-list','Voir toutes les questions','Réduire la liste']].forEach(function(c){
+    var b=document.getElementById(c[0]), t=document.getElementById(c[1]); if(!b||!t)return;
+    b.addEventListener('click',function(){
+      var open=t.classList.toggle('dx-collapsed')===false;
+      b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=open?c[3]:c[2];
+    });
+  });
+
+  /* Simulateur d'économies : mois 1 à 12 = 19 €, 13 à 24 = 15 €, ensuite 12 € (les 14 jours d'essai sont offerts) */
+  (function(){
+    var sim=document.getElementById('sim');
+    function eur(n){return n.toLocaleString('fr-FR')+' €';}
+    function upd(){
+      var m=+sim.value,real=0,k;
+      for(k=1;k<=m;k++){real+=k<=12?19:(k<=24?15:12);}
+      var flat=m*19, y=m/12;
+      document.getElementById('sim-label').textContent=m<12?m+' mois':(m%12===0?(y+(y>1?' ans':' an')):Math.floor(y)+' an'+(Math.floor(y)>1?'s':'')+' et '+(m%12)+' mois');
+      document.getElementById('sim-flat').textContent=eur(flat);
+      document.getElementById('sim-real').textContent=eur(real);
+      document.getElementById('sim-save').textContent=flat-real>0?'Vous économisez '+eur(flat-real):'Les remises fidélité démarrent après 12 mois';
+    }
+    sim.addEventListener('input',upd); upd();
+  })();
+
+  /* Démo animée : chaque scène est une chronologie (data-at = instant d'apparition en ms). Une vidéo réelle placée dans /videos la remplace automatiquement. */
+  (function(){
+    var scenes=[].slice.call(document.querySelectorAll('.dx-scene')),
+        tabs=[].slice.call(document.querySelectorAll('.dx-tab')),
+        seek=document.getElementById('dx-seek'), playBtn=document.getElementById('dx-play'), timeEl=document.getElementById('dx-time'),
+        controls=document.getElementById('dx-controls'), titleEl=document.getElementById('dx-scene-title'),
+        reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),
+        cur=0, elapsed=0, playing=false, last=0, visible=false;
+    function dur(){return +scenes[cur].getAttribute('data-dur');}
+    function mmss(ms){var s=Math.round(ms/1000);return '0:'+(s<10?'0':'')+s;}
+    function fmt(n){return Math.round(n).toLocaleString('fr-FR');}
+    function render(e){
+      [].forEach.call(scenes[cur].querySelectorAll('[data-at]'),function(el){
+        var at=+el.getAttribute('data-at'), txt=el.getAttribute('data-text'), cnt=el.getAttribute('data-count'), until=el.getAttribute('data-until');
+        el.classList.toggle('on',e>=at);
+        if(until)el.classList.toggle('gone',e>=+until);
+        if(txt){var n=Math.max(0,Math.min(txt.length,Math.floor((e-at)/(+el.getAttribute('data-speed')||30))));el.textContent=txt.slice(0,n);el.classList.toggle('typing',n>0&&n<txt.length);}
+        if(cnt){var p=Math.max(0,Math.min(1,(e-at)/(+el.getAttribute('data-cdur')||1600)));p=1-Math.pow(1-p,3);el.textContent=fmt(+cnt*p)+(el.getAttribute('data-suffix')||'');}
+      });
+      seek.value=Math.round(Math.min(1,e/dur())*1000);
+      timeEl.textContent=mmss(Math.min(e,dur()))+' / '+mmss(dur());
+    }
+    function setScene(i){
+      cur=(i+scenes.length)%scenes.length; elapsed=0; last=0;
+      scenes.forEach(function(s,k){s.classList.toggle('active',k===cur);var v=s.querySelector('video');if(v&&k!==cur)v.pause();});
+      tabs.forEach(function(t,k){t.classList.toggle('nav-item-active',k===cur);t.setAttribute('aria-selected',k===cur?'true':'false');});
+      titleEl.textContent=tabs[cur].querySelector('strong').textContent;
+      var v=scenes[cur].querySelector('video');
+      controls.classList.toggle('hidden',!!v);
+      if(v){pause();if(visible){v.currentTime=0;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}}
+      else{render(reduce&&!playing?dur():0);}
+    }
+    function tick(ts){
+      if(!playing)return;
+      if(!last)last=ts;
+      var dt=ts-last;last=ts;if(dt>100)dt=16;
+      elapsed+=dt;
+      if(elapsed>=dur()+1000){setScene(cur+1);if(!scenes[cur].querySelector('video')){playing=true;requestAnimationFrame(tick);}return;}
+      render(Math.min(elapsed,dur()));
+      requestAnimationFrame(tick);
+    }
+    function play(){if(playing||scenes[cur].querySelector('video'))return;playing=true;last=0;playBtn.textContent='⏸';if(elapsed>=dur())elapsed=0;requestAnimationFrame(tick);}
+    function pause(){playing=false;playBtn.textContent='▶';}
+    tabs.forEach(function(t,k){t.addEventListener('click',function(){setScene(k);play();});});
+    playBtn.addEventListener('click',function(){playing?pause():play();});
+    seek.addEventListener('input',function(){pause();elapsed=seek.value/1000*dur();render(elapsed);});
+    scenes.forEach(function(s,k){
+      var src=s.getAttribute('data-video'); if(!src)return;
+      var v=document.createElement('video'); v.muted=true; v.playsInline=true; v.controls=true; v.preload='metadata'; v.className='dx-video';
+      v.addEventListener('loadeddata',function(){s.appendChild(v);s.classList.add('has-video');if(k===cur)setScene(cur);});
+      v.addEventListener('ended',function(){setScene(cur+1);});
+      v.src=src;
+    });
+    setScene(0);
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(en){
+        visible=en[0].isIntersecting;
+        var v=scenes[cur].querySelector('video');
+        if(visible){if(v){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else if(!reduce)play();}
+        else{pause();if(v)v.pause();}
+      },{threshold:0.35}).observe(document.querySelector('.dx-screen'));
+    } else if(!reduce){play();}
+  })();
+</script>
+<script src="cookies.js" defer></script>
+<script src="supabase-config.js"></script>
+<script>
+/* Connexion par compte (Supabase) : quand elle est configurée, « Essai gratuit » et « Connexion » mènent à la page de compte */
+(function () {
+  var c = window.DX_SUPABASE || {}; if (!c.url || !c.anonKey) return;
+  function target(h) { if (!h) return null; if (h.indexOf('paiement.html') === 0) return 'compte.html#inscription'; if (h.indexOf('connexion.html') === 0) return 'compte.html'; return null; }
+  document.querySelectorAll('a[href]').forEach(function (a) { var t = target(a.getAttribute('href')); if (t) a.setAttribute('href', t); });
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; var t = target(a.getAttribute('href')); if (t) { e.preventDefault(); location.href = t; } });
+})();
+</script>
+</body></html>

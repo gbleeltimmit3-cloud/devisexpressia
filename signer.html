@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Signer mon devis</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:radial-gradient(circle at 20% 20%,#0f2342 0%,#060d1a 45%,#03060d 100%);--accent:#38bdf8;--accent-rgb:56,189,248;--text:#f0f9ff;--muted:#cbd5e1;--card:rgba(255,255,255,.06);--line:rgba(186,230,253,.2);--ok:#4ade80;--err:#fca5a5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#060d1a;background-image:var(--bg);background-attachment:fixed;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;backdrop-filter:blur(8px)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{text-align:right}
+.tot td{border:0;padding:3px 4px}
+.tot .big td{font-weight:800;font-size:17px;color:var(--accent)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input[type=text]{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(6,13,26,.65);color:var(--text);font:inherit}
+.pad{position:relative;border:1px dashed rgba(var(--accent-rgb),.6);border-radius:16px;background:#fff;touch-action:none}
+canvas{display:block;width:100%;height:170px;border-radius:16px;touch-action:none}
+.hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:14px;pointer-events:none}
+.row{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px}
+.row input{margin-top:3px;width:20px;height:20px;flex:none}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;margin-top:16px;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:16px;color:#03111f;background:linear-gradient(135deg,#7dd3fc,#38bdf8)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:13px;padding:6px 0}
+.msg{padding:12px 14px;border-radius:14px;font-size:14px;margin-top:12px}
+.msg.err{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.4);color:var(--err)}
+.msg.ok{background:rgba(74,222,128,.13);border:1px solid rgba(74,222,128,.4);color:var(--ok)}
+.small{font-size:12px;color:var(--muted)}
+.hash{font-family:ui-monospace,monospace;word-break:break-all;font-size:11px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <p class="small" id="who">Signature électronique sécurisée</p>
+  <h1 id="title">Chargement…</h1>
+  <p class="sub" id="subtitle"></p>
+
+  <div id="error" class="msg err hidden" role="alert"></div>
+
+  <div id="doc" class="hidden">
+    <div class="card">
+      <p id="desc" style="margin-top:0;font-weight:600"></p>
+      <table id="lines"></table>
+      <table class="tot" id="totals"></table>
+      <p class="small" id="delai"></p>
+    </div>
+
+    <div class="card" id="form">
+      <label for="name">Votre nom et prénom</label>
+      <input type="text" id="name" autocomplete="name" placeholder="Ex : Marie Durand">
+      <label>Votre signature (au doigt ou à la souris)</label>
+      <div class="pad"><canvas id="pad" aria-label="Zone de signature"></canvas><div class="hint" id="hint">Signez ici</div></div>
+      <button class="link" type="button" onclick="clearPad()">Effacer la signature</button>
+      <div class="row">
+        <input type="checkbox" id="consent">
+        <label for="consent" style="margin:0;font-weight:500">Je reconnais avoir pris connaissance du devis ci-dessus et je le signe avec la mention manuscrite : <b>« Bon pour accord »</b>.</label>
+      </div>
+      <button class="btn" id="send" onclick="submitSignature()">Signer le devis</button>
+      <p class="small" style="margin-top:12px">Il s'agit d'une signature électronique simple (règlement européen eIDAS). Sont enregistrés : la date et l'heure, votre nom, votre signature et une empreinte du document, afin de prouver ce que vous avez signé. Voir la <a href="confidentialite.html" style="color:var(--accent)">politique de confidentialité</a>.</p>
+    </div>
+
+    <div class="card hidden" id="done">
+      <div class="msg ok" id="doneMsg"></div>
+      <p class="small">Empreinte du document (SHA-256) :</p>
+      <p class="hash" id="hash"></p>
+      <p class="small">Conservez cette page ou une capture d'écran comme preuve. Votre artisan est prévenu automatiquement.</p>
+    </div>
+  </div>
+<p style="text-align:center;font-size:11px;opacity:.65;margin:8px 0 0"><a href="mentions-legales.html" style="color:inherit">Mentions légales</a> · <a href="cgv.html" style="color:inherit">CGV</a> · <a href="confidentialite.html" style="color:inherit">Confidentialité</a> · <a href="#" data-cookie-settings style="color:inherit">Gérer mes cookies</a></p>
+</main>
+
+<script>
+(function () {
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var eur = function (n) { return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function fail(m) { $('title').textContent = 'Signature impossible'; $('subtitle').textContent = ''; $('error').textContent = m; $('error').classList.remove('hidden'); $('doc').classList.add('hidden'); }
+
+  function showDone(d) {
+    $('form').classList.add('hidden'); $('done').classList.remove('hidden');
+    $('doneMsg').textContent = '✅ Devis signé par ' + d.signerName + ' le ' + new Date(d.signedAt).toLocaleString('fr-FR') + '.';
+    $('hash').textContent = d.hash;
+    $('title').textContent = 'Merci, c\'est signé';
+  }
+  function render(v) {
+    var d = v.doc;
+    $('who').textContent = (d.artisan ? d.artisan + ' · ' : '') + 'Signature électronique sécurisée';
+    $('title').textContent = 'Devis ' + d.ref;
+    $('subtitle').textContent = 'Pour ' + d.client + (d.date ? ' — émis le ' + d.date.split('-').reverse().join('/') : '');
+    $('desc').textContent = d.desc;
+    var ttc = d.total, ht = ttc / (1 + d.tva / 100), tva = ttc - ht;
+    if (d.lines && d.lines.length) {
+      $('lines').innerHTML = '<tr><th>Désignation</th><th>Qté</th><th>Total HT</th></tr>' + d.lines.map(function (l) {
+        return '<tr><td>' + esc(l.label) + '</td><td>' + esc(l.qty) + ' ' + esc(l.unit) + '</td><td>' + eur(l.qty * l.pu) + '</td></tr>'; }).join('');
+    }
+    $('totals').innerHTML = '<tr><td>Total HT</td><td>' + eur(ht) + '</td></tr><tr><td>TVA ' + d.tva + ' %</td><td>' + eur(tva) + '</td></tr>' +
+      '<tr class="big"><td>Total TTC</td><td>' + eur(ttc) + '</td></tr><tr><td class="small">Acompte de 30 % à la commande</td><td class="small">' + eur(ttc * 0.3) + '</td></tr>';
+    $('delai').textContent = d.delai ? 'Délai : ' + d.delai : '';
+    $('doc').classList.remove('hidden');
+    size();
+    if (v.status === 'signed') showDone(v);
+    else if (v.status === 'expired') { fail('Ce lien a expiré. Demandez-en un nouveau à votre artisan.'); }
+  }
+  fetch('/api/sign/public/' + encodeURIComponent(token), { cache: 'no-store' })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Lien introuvable.'); return j; }); })
+    .then(render).catch(function (e) { fail(e.message || 'Lien introuvable.'); });
+
+  // --- Zone de signature (souris, doigt, stylet) ---
+  var cv = $('pad'), ctx = cv.getContext('2d'), drawing = false, dirty = false;
+  function size() { var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = r.width * k; cv.height = r.height * k; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1220'; dirty = false; $('hint').style.display = ''; }
+  function pos(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cv.addEventListener('pointerdown', function (e) { drawing = true; cv.setPointerCapture(e.pointerId); var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 0.1, p.y + 0.1); ctx.stroke(); dirty = true; $('hint').style.display = 'none'; e.preventDefault(); });
+  cv.addEventListener('pointermove', function (e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cv.addEventListener(t, function () { drawing = false; }); });
+  window.clearPad = function () { size(); };
+  window.addEventListener('resize', function () { if (!dirty && cv.getBoundingClientRect().width) size(); });
+
+  window.submitSignature = function () {
+    var name = $('name').value.trim(), btn = $('send');
+    $('error').classList.add('hidden');
+    function warn(m) { $('error').textContent = m; $('error').classList.remove('hidden'); $('error').scrollIntoView({ block: 'center' }); }
+    if (name.length < 2) return warn('Saisissez votre nom et prénom.');
+    if (!dirty) return warn('Dessinez votre signature dans le cadre.');
+    if (!$('consent').checked) return warn('Cochez la case « Bon pour accord » pour signer.');
+    // Image réduite pour rester légère
+    var out = document.createElement('canvas'); out.width = 420; out.height = Math.round(420 * cv.height / cv.width);
+    var o = out.getContext('2d'); o.fillStyle = '#fff'; o.fillRect(0, 0, out.width, out.height); o.drawImage(cv, 0, 0, out.width, out.height);
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    fetch('/api/sign/public/' + encodeURIComponent(token), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, consent: true, signature: out.toDataURL('image/png') }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Échec de la signature.'); return j; }); })
+      .then(function (j) { showDone({ signerName: j.name, signedAt: j.signedAt, hash: j.hash }); })
+      .catch(function (e) { warn(e.message); btn.disabled = false; btn.textContent = 'Signer le devis'; });
+  };
+})();
+</script>
+<script src="cookies.js" defer></script>
+</body>
+</html>

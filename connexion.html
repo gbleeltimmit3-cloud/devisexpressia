@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connexion — DevisExpress IA</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:radial-gradient(circle at 20% 20%,#0f2342 0%,#060d1a 45%,#03060d 100%);--accent:#38bdf8;--text:#f0f9ff;--muted:#cbd5e1;--line:rgba(186,230,253,.2);--err:#fca5a5;--ok:#86efac}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg) fixed;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{width:100%;max-width:26rem;padding:28px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid var(--line);backdrop-filter:blur(14px);display:grid;gap:14px}
+h1{margin:0;font-size:1.4rem}p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.5}label{display:block;font-size:.75rem;font-weight:600;margin-bottom:4px}
+input{width:100%;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font:inherit;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button.main{width:100%;padding:13px;border:0;border-radius:999px;font:inherit;font-weight:700;color:#031526;background:linear-gradient(135deg,#7dd3fc,#38bdf8);cursor:pointer}
+button.main:disabled{opacity:.6;cursor:wait}
+a,button.link{color:var(--accent);background:none;border:0;font:inherit;font-size:.8rem;cursor:pointer;padding:0;text-decoration:underline}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#msg{font-size:.8rem;min-height:1.1em}#msg.err{color:var(--err)}#msg.ok{color:var(--ok)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <a href="vente.html" style="font-size:.75rem;text-decoration:none;opacity:.7">← Retour</a>
+  <h1 id="title">Connexion</h1>
+  <p id="intro">Retrouvez vos devis et votre planning sur tous vos appareils.</p>
+
+  <form id="f-login" class="hidden" style="display:grid;gap:12px" novalidate>
+    <div><label for="l-email">Adresse e-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
+    <div><label for="l-pw">Mot de passe</label><input id="l-pw" type="password" autocomplete="current-password" required maxlength="200"></div>
+    <button class="main" type="submit">Se connecter</button>
+    <div class="row"><button class="link" type="button" id="go-forgot">Mot de passe oublié ?</button><a href="paiement.html">Créer un compte</a></div>
+  </form>
+
+  <form id="f-forgot" class="hidden" style="display:grid;gap:12px" novalidate>
+    <div><label for="f-email">Adresse e-mail de votre compte</label><input id="f-email" type="email" autocomplete="username" required></div>
+    <button class="main" type="submit">Recevoir un lien de réinitialisation</button>
+    <div class="row"><button class="link" type="button" id="go-login">← Retour à la connexion</button></div>
+  </form>
+
+  <form id="f-reset" class="hidden" style="display:grid;gap:12px" novalidate>
+    <div><label for="r-pw">Nouveau mot de passe (10 caractères minimum)</label><input id="r-pw" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></div>
+    <div><label for="r-pw2">Confirmez le mot de passe</label><input id="r-pw2" type="password" autocomplete="new-password" required maxlength="200"></div>
+    <button class="main" type="submit">Enregistrer et me connecter</button>
+  </form>
+  <div id="f-verif" class="hidden" style="display:none;gap:12px">
+    <button class="main" type="button" id="btn-resend">Renvoyer l'e-mail de confirmation</button>
+    <div class="row"><button class="link" type="button" id="btn-verif-logout">Se connecter avec un autre compte</button></div>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+<p style="text-align:center;font-size:11px;opacity:.65;margin:8px 0 0"><a href="mentions-legales.html" style="color:inherit">Mentions légales</a> · <a href="cgv.html" style="color:inherit">CGV</a> · <a href="confidentialite.html" style="color:inherit">Confidentialité</a> · <a href="#" data-cookie-settings style="color:inherit">Gérer mes cookies</a></p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var APP = 'SaaS18h37.html', token = '';
+  var m = /(?:^#|&)reinit=([\w-]{40,64})/.exec(location.hash);
+  var mv = /(?:^#|&)verif=([\w-]{40,64})/.exec(location.hash), vtoken = mv ? mv[1] : '';
+  var mp = /(?:^#|&)parent=([\w-]{40,64})/.exec(location.hash), ptoken = mp ? mp[1] : '';
+  if (m) { token = m[1]; history.replaceState(null, '', location.pathname); }
+  if (mv || mp) history.replaceState(null, '', location.pathname);   // le jeton quitte la barre d'adresse tout de suite
+  function say(t, cls) { var e = $('msg'); e.textContent = t || ''; e.className = cls || ''; }
+  function show(which) {
+    ['login', 'forgot', 'reset'].forEach(function (k) { $('f-' + k).style.display = k === which ? 'grid' : 'none'; });
+    $('title').textContent = which === 'forgot' ? 'Mot de passe oublié' : which === 'reset' ? 'Nouveau mot de passe' : 'Connexion';
+    $('intro').textContent = which === 'forgot' ? 'Indiquez votre adresse e-mail : si un compte existe, vous recevrez un lien valable 1 heure.' : which === 'reset' ? 'Choisissez un nouveau mot de passe. Vous serez déconnecté de vos autres appareils.' : 'Retrouvez vos devis et votre planning sur tous vos appareils.';
+    say('');
+  }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dx' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); });
+  }
+  function busy(form, on) { form.querySelector('button.main').disabled = on; }
+  show(token ? 'reset' : 'login');
+  if (vtoken) {                                               // lien de confirmation reçu par e-mail
+    ['login', 'forgot', 'reset'].forEach(function (k) { $('f-' + k).style.display = 'none'; });
+    $('title').textContent = 'Confirmation de votre adresse e-mail'; $('intro').textContent = 'Un instant…';
+    post('/api/verify', { token: vtoken }).then(function (r) {
+      if (r.ok) { say('Adresse confirmée, votre essai gratuit est activé.', 'ok'); setTimeout(function () { location.replace(APP); }, 900); }
+      else { say(r.body.error || 'Lien invalide.', 'err'); show('login'); }
+    }).catch(function () { say('Service injoignable, réessayez.', 'err'); show('login'); });
+  }
+  if (ptoken) {                                               // lien reçu par le représentant légal d'un mineur de moins de 15 ans
+    ['login', 'forgot', 'reset'].forEach(function (k) { $('f-' + k).style.display = 'none'; });
+    $('title').textContent = 'Autorisation parentale'; $('intro').textContent = 'Un instant…';
+    post('/api/parent-consent', { token: ptoken }).then(function (r) {
+      if (r.ok) { $('intro').textContent = ''; say('Merci : vous avez autorisé cette inscription. La personne peut maintenant se connecter.', 'ok'); }
+      else { $('intro').textContent = ''; say(r.body.error || 'Lien invalide.', 'err'); }
+    }).catch(function () { say('Service injoignable, réessayez.', 'err'); });
+  }
+  var q = new URLSearchParams(location.search).get('m');
+  if (q === 'parent') {
+    ['login', 'forgot', 'reset'].forEach(function (k) { $('f-' + k).style.display = 'none'; });
+    $('f-verif').style.display = 'grid'; $('btn-resend').style.display = 'none'; $('title').textContent = 'Accord de votre représentant légal';
+    $('intro').textContent = "Vous avez indiqué avoir moins de 15 ans : votre représentant légal doit cliquer sur le lien que nous lui avons envoyé par e-mail avant que vous puissiez utiliser le service.";
+  }
+  if (q === 'paye') say('Paiement bien reçu. Connectez-vous avec le mot de passe que vous avez choisi à l\'inscription.', 'ok');
+  if (q === 'verif') {
+    ['login', 'forgot', 'reset'].forEach(function (k) { $('f-' + k).style.display = 'none'; });
+    $('f-verif').style.display = 'grid'; $('title').textContent = 'Confirmez votre adresse e-mail';
+    $('intro').textContent = 'Pour activer votre essai gratuit, cliquez sur le lien que nous venons de vous envoyer par e-mail (pensez aux courriers indésirables).';
+  }
+  $('btn-resend').onclick = function () { var b = this; b.disabled = true;
+    post('/api/verify/resend', {}).then(function (r) { say(r.ok ? 'E-mail renvoyé.' : (r.body.error || 'Impossible pour le moment.'), r.ok ? 'ok' : 'err'); setTimeout(function () { b.disabled = false; }, 15000); }); };
+  $('btn-verif-logout').onclick = function () { post('/api/logout', {}).then(function () { location.replace('connexion.html'); }); };
+  if (q === 'lien') say('Ce lien de retour a expiré. Connectez-vous pour accéder à votre espace.', 'err');
+  $('go-forgot').onclick = function () { show('forgot'); $('f-email').value = $('l-email').value; };
+  $('go-login').onclick = function () { show('login'); };
+
+  $('f-login').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target; busy(f, true); say('');
+    post('/api/login', { email: $('l-email').value, password: $('l-pw').value }).then(function (r) {
+      if (r.ok) { location.replace(APP); return; }
+      say(r.body.error || 'Connexion impossible, réessayez.', 'err'); busy(f, false);
+    }).catch(function () { say('Service injoignable, réessayez.', 'err'); busy(f, false); });
+  };
+  $('f-forgot').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target; busy(f, true);
+    post('/api/password/forgot', { email: $('f-email').value }).then(function (r) {
+      if (r.status === 429) { say(r.body.error, 'err'); busy(f, false); return; }
+      say('Si un compte existe pour cette adresse, un e-mail vient d\'être envoyé (pensez à vérifier les courriers indésirables).', 'ok'); busy(f, false);
+    }).catch(function () { say('Service injoignable, réessayez.', 'err'); busy(f, false); });
+  };
+  $('f-reset').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target;
+    if ($('r-pw').value !== $('r-pw2').value) return say('Les deux mots de passe ne sont pas identiques.', 'err');
+    busy(f, true);
+    post('/api/password/reset', { token: token, password: $('r-pw').value }).then(function (r) {
+      if (r.ok) { location.replace(APP); return; }
+      say(r.body.error || 'Échec, réessayez.', 'err'); busy(f, false);
+    }).catch(function () { say('Service injoignable, réessayez.', 'err'); busy(f, false); });
+  };
+})();
+</script>
+<script src="cookies.js" defer></script>
+</body>
+</html>

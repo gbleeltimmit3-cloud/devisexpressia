@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mon compte — DevisExpress IA</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:radial-gradient(circle at 20% 20%,#0f2342 0%,#060d1a 45%,#03060d 100%);--accent:#38bdf8;--text:#f0f9ff;--muted:#cbd5e1;--line:rgba(186,230,253,.2);--err:#fca5a5;--ok:#86efac}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg) fixed;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{width:100%;max-width:26rem;padding:28px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid var(--line);backdrop-filter:blur(14px);display:grid;gap:14px}
+h1{margin:0;font-size:1.4rem}p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.5}label{display:block;font-size:.75rem;font-weight:600;margin-bottom:4px}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font:inherit;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button.main{width:100%;padding:13px;border:0;border-radius:999px;font:inherit;font-weight:700;color:#031526;background:linear-gradient(135deg,#7dd3fc,#38bdf8);cursor:pointer}
+button.main:disabled{opacity:.6;cursor:wait}
+button.ghost{width:100%;padding:12px;border-radius:999px;font:inherit;font-weight:600;color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--line);cursor:pointer}
+a,button.link{color:var(--accent);background:none;border:0;font:inherit;font-size:.8rem;cursor:pointer;padding:0;text-decoration:underline}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px}
+.tabs button{padding:9px;border:0;border-radius:999px;font:inherit;font-size:.85rem;font-weight:700;color:var(--muted);background:none;cursor:pointer}
+.tabs button[aria-pressed=true]{background:rgba(56,189,248,.22);color:var(--text)}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.78rem;color:var(--muted);line-height:1.45;font-weight:400}.chk input{margin-top:3px;width:auto}
+#msg{font-size:.8rem;min-height:1.1em}#msg.err{color:var(--err)}#msg.ok{color:var(--ok)}
+.sep{display:flex;align-items:center;gap:10px;font-size:.72rem;color:var(--muted)}.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--line)}
+form,.grid{display:grid;gap:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a href="vente.html" style="font-size:.75rem;text-decoration:none;opacity:.7">← Retour</a>
+  <h1 id="title">Mon compte</h1>
+  <p id="intro">Retrouvez vos devis et votre planning sur tous vos appareils.</p>
+
+  <div id="off" class="hidden grid">
+    <p>La connexion par compte n'est pas encore configurée sur ce site. Si vous avez déjà un compte, utilisez l'ancienne page de connexion.</p>
+    <a href="connexion.html">Aller à la connexion</a>
+  </div>
+
+  <div id="tabs" class="tabs hidden" role="tablist">
+    <button type="button" id="tab-login" aria-pressed="true">Se connecter</button>
+    <button type="button" id="tab-signup" aria-pressed="false">Créer un compte</button>
+  </div>
+
+  <form id="f-login" class="hidden" novalidate>
+    <div><label for="l-email">Adresse e-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
+    <div><label for="l-pw">Mot de passe</label><input id="l-pw" type="password" autocomplete="current-password" required maxlength="200"></div>
+    <button class="main" type="submit">Se connecter</button>
+    <div class="row"><button class="link" type="button" id="go-forgot">Mot de passe oublié ?</button><button class="link hidden" type="button" id="resend-login">Renvoyer l'e-mail de confirmation</button></div>
+  </form>
+
+  <form id="f-signup" class="hidden" novalidate>
+    <div><label for="s-email">Adresse e-mail</label><input id="s-email" type="email" autocomplete="username" required></div>
+    <div><label for="s-pw">Mot de passe (10 caractères minimum)</label><input id="s-pw" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></div>
+    <div><label for="s-pw2">Confirmez le mot de passe</label><input id="s-pw2" type="password" autocomplete="new-password" required maxlength="200"></div>
+    <label class="chk"><input id="s-age" type="checkbox"> <span>J'ai 15 ans ou plus. En dessous, l'accord d'un représentant légal est nécessaire.</span></label>
+    <label class="chk"><input id="s-cgv" type="checkbox"> <span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener">conditions générales</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+    <button class="main" type="submit">Créer mon compte</button>
+  </form>
+
+  <div id="google" class="hidden grid"><div class="sep">ou</div><button class="ghost" type="button" id="btn-google">Continuer avec Google</button></div>
+
+  <form id="f-forgot" class="hidden" novalidate>
+    <div><label for="f-email">Adresse e-mail de votre compte</label><input id="f-email" type="email" autocomplete="username" required></div>
+    <button class="main" type="submit">Recevoir un lien de réinitialisation</button>
+    <div class="row"><button class="link" type="button" id="go-login">← Retour à la connexion</button></div>
+  </form>
+
+  <form id="f-reset" class="hidden" novalidate>
+    <div><label for="r-pw">Nouveau mot de passe (10 caractères minimum)</label><input id="r-pw" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></div>
+    <div><label for="r-pw2">Confirmez le mot de passe</label><input id="r-pw2" type="password" autocomplete="new-password" required maxlength="200"></div>
+    <button class="main" type="submit">Enregistrer et continuer</button>
+  </form>
+
+  <div id="f-sent" class="hidden grid">
+    <button class="main" type="button" id="btn-resend">Renvoyer l'e-mail de confirmation</button>
+    <div class="row"><button class="link" type="button" id="back-login">Retour à la connexion</button></div>
+  </div>
+
+  <div id="msg" role="status" aria-live="polite"></div>
+  <p style="text-align:center;font-size:11px;opacity:.65;margin:8px 0 0"><a href="mentions-legales.html" style="color:inherit">Mentions légales</a> · <a href="cgv.html" style="color:inherit">CGV</a> · <a href="confidentialite.html" style="color:inherit">Confidentialité</a></p>
+</main>
+<script src="supabase-config.js"></script>
+<script src="supabase-auth.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var APP = 'SaaS18h37.html', lastEmail = '';
+  var COMMON = ['0123456789', '1234567890', 'azertyuiop', 'motdepasse', 'password123', 'qwertyuiop', '123456789a'];
+  function say(t, cls) { var e = $('msg'); e.textContent = t || ''; e.className = cls || ''; }
+  function busy(form, on) { var b = form.querySelector('button.main'); if (b) b.disabled = on; }
+  var FORMS = ['login', 'signup', 'forgot', 'reset'];
+  function show(which) {
+    FORMS.forEach(function (k) { $('f-' + k).classList.toggle('hidden', k !== which); });
+    $('f-sent').classList.add('hidden');
+    var tabbed = which === 'login' || which === 'signup';
+    $('tabs').classList.toggle('hidden', !tabbed);
+    $('google').classList.toggle('hidden', !(tabbed && window.DXAuth.google()));
+    $('tab-login').setAttribute('aria-pressed', String(which === 'login'));
+    $('tab-signup').setAttribute('aria-pressed', String(which === 'signup'));
+    $('title').textContent = { login: 'Connexion', signup: 'Créer un compte', forgot: 'Mot de passe oublié', reset: 'Nouveau mot de passe' }[which];
+    $('intro').textContent = { login: 'Retrouvez vos devis et votre planning sur tous vos appareils.', signup: 'Gratuit pour commencer : vos devis et votre planning sont sauvegardés sur votre compte.', forgot: 'Indiquez votre adresse e-mail : si un compte existe, vous recevrez un lien de réinitialisation.', reset: 'Choisissez un nouveau mot de passe.' }[which];
+    say('');
+  }
+  function goApp() { location.replace(APP); }
+  function weak(pw, email) {
+    if (pw.length < 10) return 'Le mot de passe doit contenir au moins 10 caractères.';
+    var low = pw.toLowerCase();
+    if (COMMON.indexOf(low) >= 0 || /^(.)\1+$/.test(pw) || (email && low === email.toLowerCase())) return 'Ce mot de passe est trop facile à deviner. Choisissez-en un autre.';
+    return '';
+  }
+  function validEmail(e) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length <= 254; }
+  function cooldown(btn, ms) { btn.disabled = true; setTimeout(function () { btn.disabled = false; }, ms); }
+
+  if (!window.DXAuth || !DXAuth.configured()) { $('off').classList.remove('hidden'); $('title').textContent = 'Mon compte'; return; }
+
+  $('tab-login').onclick = function () { show('login'); };
+  $('tab-signup').onclick = function () { show('signup'); };
+  $('go-forgot').onclick = function () { show('forgot'); $('f-email').value = $('l-email').value; };
+  $('go-login').onclick = function () { show('login'); };
+  $('back-login').onclick = function () { show('login'); };
+  if (DXAuth.google()) $('btn-google').onclick = function () { location.href = DXAuth.oauthUrl('google'); };
+
+  $('f-login').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target; var email = $('l-email').value.trim().toLowerCase();
+    if (!validEmail(email) || !$('l-pw').value) return say('Indiquez votre adresse e-mail et votre mot de passe.', 'err');
+    busy(f, true); say(''); $('resend-login').classList.add('hidden');
+    DXAuth.signIn(email, $('l-pw').value).then(function (r) {
+      if (r.ok) { goApp(); return; }
+      say(r.error, 'err'); busy(f, false);
+      if (r.code === 'email_not_confirmed') { lastEmail = email; $('resend-login').classList.remove('hidden'); }
+    });
+  };
+  $('resend-login').onclick = function () {
+    var b = this; cooldown(b, 30000);
+    DXAuth.resend(lastEmail).then(function (r) { say(r.ok ? 'E-mail de confirmation renvoyé.' : r.error, r.ok ? 'ok' : 'err'); });
+  };
+  $('f-signup').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target; var email = $('s-email').value.trim().toLowerCase(), pw = $('s-pw').value;
+    if (!validEmail(email)) return say('Adresse e-mail invalide.', 'err');
+    var w = weak(pw, email); if (w) return say(w, 'err');
+    if (pw !== $('s-pw2').value) return say('Les deux mots de passe ne sont pas identiques.', 'err');
+    if (!$('s-age').checked) return say('Indiquez que vous avez 15 ans ou plus (sinon, l\'accord d\'un représentant légal est nécessaire : écrivez-nous).', 'err');
+    if (!$('s-cgv').checked) return say('Acceptez les conditions générales et la politique de confidentialité pour continuer.', 'err');
+    busy(f, true); say('');
+    DXAuth.signUp(email, pw, { age15: true, cgv_accepted_at: new Date().toISOString() }).then(function (r) {
+      busy(f, false);
+      if (!r.ok) return say(r.error, 'err');
+      if (r.session) return goApp();
+      lastEmail = email;
+      FORMS.forEach(function (k) { $('f-' + k).classList.add('hidden'); }); $('tabs').classList.add('hidden'); $('google').classList.add('hidden');
+      $('f-sent').classList.remove('hidden');
+      $('title').textContent = 'Vérifiez votre boîte mail';
+      $('intro').textContent = 'Si cette adresse peut créer un compte, un e-mail de confirmation vient d\'être envoyé à ' + email + '. Cliquez sur le lien qu\'il contient (pensez aux courriers indésirables), puis connectez-vous.';
+      say('');
+    });
+  };
+  $('btn-resend').onclick = function () {
+    var b = this; cooldown(b, 30000);
+    DXAuth.resend(lastEmail).then(function (r) { say(r.ok ? 'E-mail renvoyé.' : r.error, r.ok ? 'ok' : 'err'); });
+  };
+  $('f-forgot').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target; var email = $('f-email').value.trim().toLowerCase();
+    if (!validEmail(email)) return say('Adresse e-mail invalide.', 'err');
+    busy(f, true);
+    DXAuth.recover(email).then(function (r) {
+      busy(f, false);
+      if (!r.ok && r.status === 429) return say(r.error, 'err');
+      say('Si un compte existe pour cette adresse, un e-mail vient d\'être envoyé (pensez à vérifier les courriers indésirables).', 'ok');
+    });
+  };
+  $('f-reset').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target; var pw = $('r-pw').value;
+    var w = weak(pw, ''); if (w) return say(w, 'err');
+    if (pw !== $('r-pw2').value) return say('Les deux mots de passe ne sont pas identiques.', 'err');
+    busy(f, true);
+    DXAuth.updatePassword(pw).then(function (r) {
+      if (r.ok) { say('Mot de passe enregistré.', 'ok'); setTimeout(goApp, 700); return; }
+      say(r.error, 'err'); busy(f, false);
+    });
+  };
+
+  window.addEventListener('hashchange', function () { if (location.hash === '#inscription') show('signup'); else if (/(access_token|error)=/.test(location.hash)) location.reload(); });
+
+  // Arrivée sur la page : lien de confirmation, de réinitialisation, retour Google, ou session déjà ouverte
+  var wantSignup = location.hash === '#inscription';
+  DXAuth.parseHash().then(function (res) {
+    if (res && res.error) { show('login'); say(/expired|invalid/i.test(res.error) ? 'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.' : res.error, 'err'); return; }
+    if (res && res.type === 'recovery') { show('reset'); return; }
+    if (res) { goApp(); return; }
+    if (/[?&]logout=1/.test(location.search)) { return DXAuth.signOut().then(function () { show(wantSignup ? 'signup' : 'login'); }); }
+    if (DXAuth.session()) {
+      return DXAuth.getAccessToken().then(function (t) { if (t) goApp(); else show(wantSignup ? 'signup' : 'login'); });
+    }
+    show(wantSignup ? 'signup' : 'login');
+  });
+})();
+</script>
+<script src="cookies.js" defer></script>
+</body>
+</html>
