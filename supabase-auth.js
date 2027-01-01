@@ -163,11 +163,35 @@
     return authed('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} }).then(function (r) { if (r.ok) writeSession(null); return r.ok ? { ok: true } : { ok: false, error: 'Suppression impossible pour le moment, réessayez.' }; });
   }
 
+  // ---------- Abonnement (table subscriptions, écrite uniquement par le serveur) ----------
+  function subscription() {
+    return authed('/rest/v1/subscriptions?select=status,trial_end,current_period_end,cancel_at_period_end&limit=1').then(function (r) {
+      if (!r.ok) return { error: true };
+      return Array.isArray(r.body) && r.body[0] ? r.body[0] : null;
+    });
+  }
+  // Accès autorisé : essai, abonnement actif ou impayé depuis moins de 3 jours après la fin de période
+  function hasAccess(row) {
+    if (!row || row.error) return false;
+    if (['trialing', 'active', 'past_due'].indexOf(row.status) < 0) return false;
+    var end = row.current_period_end ? Date.parse(row.current_period_end) : 0;
+    return !!end && end + 3 * 864e5 > Date.now();
+  }
+  function callFunction(name, body) {
+    return getAccessToken().then(function (t) {
+      if (!t) return { ok: false, status: 401, body: { error: 'Session expirée, reconnectez-vous.' } };
+      return fetch(base + '/functions/v1/' + name, { method: 'POST', headers: { apikey: C.anonKey, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), cache: 'no-store' })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, status: r.status, body: b }; }); })
+        .catch(function () { return { ok: false, status: 0, body: { error: 'Service injoignable, réessayez.' } }; });
+    });
+  }
+
   window.DXAuth = {
     configured: configured, google: function () { return configured() && C.google === true; },
     session: readSession, user: function () { var s = readSession(); return s && s.user || null; },
     signUp: signUp, signIn: signIn, signOut: signOut, recover: recover, resend: resend, updatePassword: updatePassword,
     parseHash: parseHash, loadUser: loadUser, oauthUrl: oauthUrl, getAccessToken: getAccessToken, refresh: refresh,
-    dataFetch: dataFetch, deleteAccount: deleteAccount, errorText: errorText
+    dataFetch: dataFetch, deleteAccount: deleteAccount, errorText: errorText,
+    stripe: function () { return configured() && C.stripe === true; }, subscription: subscription, hasAccess: hasAccess, callFunction: callFunction
   };
 })();

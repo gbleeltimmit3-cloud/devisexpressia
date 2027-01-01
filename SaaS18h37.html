@@ -2559,7 +2559,41 @@
             }
         }
 
+        function sbSubscriptionLabel() {
+            const r = sbSubRow; if (r && r.error) return null;
+            if (!r) return { t: 'Aucun abonnement actif', cls: 'red' };
+            const d = x => x ? new Date(x).toLocaleDateString('fr-FR') : '';
+            if (r.status === 'trialing') return { t: 'Essai gratuit jusqu\'au ' + d(r.current_period_end), cls: 'sky' };
+            if (r.status === 'active') return { t: r.cancel_at_period_end ? 'Actif • résiliation le ' + d(r.current_period_end) : 'Actif', cls: r.cancel_at_period_end ? 'amber' : 'emerald' };
+            if (r.status === 'past_due') return { t: 'Paiement en échec : mettez à jour votre carte', cls: 'amber' };
+            return { t: 'Aucun abonnement actif', cls: 'red' };
+        }
+        function renderSbSubscription() {
+            if (!sbStripe) return;
+            const badge = $id('sub-status-badge'), desc = $id('sub-desc-text'), cancel = $id('btn-cancel-sub'), wd = $id('btn-withdraw'), mg = $id('btn-manage-sub');
+            const l = sbSubscriptionLabel();
+            if (badge && l) { badge.textContent = l.t; const c = { emerald: 'emerald', sky: 'sky', amber: 'amber', red: 'red' }[l.cls]; badge.className = 'px-3 py-0.5 rounded-full text-xs font-semibold bg-' + c + '-500/20 border border-' + c + '-400/40 text-' + c + '-300'; }
+            if (desc) desc.textContent = 'Sans engagement, résiliable à tout moment depuis le portail de paiement sécurisé Stripe.';
+            if (cancel) cancel.textContent = 'Résilier mon abonnement';
+            if (mg) mg.textContent = DXAuth.hasAccess(sbSubRow) ? 'Gérer ma carte et mon abonnement' : 'Démarrer mon abonnement';
+            if (mg && !DXAuth.hasAccess(sbSubRow)) mg.setAttribute('onclick', 'openStripeCheckoutReal()');
+            const fid = document.querySelector('#paywall-modal p.text-emerald-300'); if (fid) fid.remove();                // la « fidélité » n'existe pas dans cette formule
+        }
+        function startSbCheckout() {
+            const btns = document.querySelectorAll('#paywall-modal button[onclick="openStripeCheckoutReal()"], #btn-manage-sub'); btns.forEach(b => b.disabled = true);
+            DXAuth.callFunction('create-checkout', {}).then(r => {
+                if (r.ok && r.body && r.body.url) { location.href = r.body.url; return; }
+                btns.forEach(b => b.disabled = false);
+                if (r.status === 409) { openBillingPortal(); return; }
+                alert((r.body && r.body.error) || 'Paiement indisponible pour le moment.');
+            });
+        }
         function openBillingPortal() {
+            if (sbMode) {
+                if (!sbStripe) { alert("La gestion de l'abonnement n'est pas activée."); return; }
+                DXAuth.callFunction('create-portal', {}).then(r => { if (r.ok && r.body && r.body.url) location.href = r.body.url; else alert((r.body && r.body.error) || 'Portail indisponible pour le moment.'); });
+                return;
+            }
             fetch('/api/portal', { method: 'POST', credentials: 'same-origin' })
                 .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
                 .then(function (x) { if (x.ok && x.j.url) { location.href = x.j.url; } else { alert(x.j.error || "Portail indisponible pour le moment."); } })
@@ -2567,6 +2601,7 @@
         }
 
         function openStripeCheckoutReal() {
+            if (sbStripe) { startSbCheckout(); return; }
             // En ligne, le paiement passe par la vraie page (Stripe) : aucune activation sans paiement côté serveur.
             if (location.protocol !== 'file:') { location.href = 'paiement.html'; return; }
             clearSensitiveCardInputs();
@@ -3517,6 +3552,7 @@
         setTimeout(function () { try { cnRenderSettings(); checkChantierReminders(); } catch (e) { } }, 2500);
 
         function toggleSubscription() {
+            if (sbStripe) { openBillingPortal(); return; }                    // la résiliation se fait dans le portail Stripe
             appState.artisan.subscribed = !appState.artisan.subscribed;
             saveAppState();
             checkPaywall();
@@ -4964,7 +5000,9 @@
         const SYNC_KEY = STORAGE_PREFIX + 'sync_v1';
         const BACKUP_KEY = STORAGE_PREFIX + 'copie_locale_avant_sync';
         let serverMode = false, serverActive = false, applyingRemote = false, pushTimer = null, pushing = false;
-        const sbMode = !!(window.DXAuth && DXAuth.configured());          // compte Supabase : données sauvegardées dans le compte, sans serveur
+        const sbMode = !!(window.DXAuth && DXAuth.configured());
+        const sbStripe = sbMode && DXAuth.stripe();                       // accès réservé aux abonnés (essai gratuit, puis abonnement Stripe)
+        let sbSubRow = null;          // compte Supabase : données sauvegardées dans le compte, sans serveur
         function cloudFetch(method, body) {
             if (sbMode) return DXAuth.dataFetch(method, body);
             if (method === 'GET') return fetch('/api/data', { credentials: 'same-origin', cache: 'no-store' });
@@ -4991,7 +5029,18 @@
                     // Compte Supabase : la session fait foi (jeton renouvelé automatiquement)
                     const tok = await DXAuth.getAccessToken();
                     if (!tok) { if (!DXAuth.session()) location.replace('compte.html'); return; }   // session supprimée : retour à la connexion ; simple coupure réseau : on reste en local
-                    serverMode = true; serverActive = true;
+                    serverMode = true; serverActive = !sbStripe;          // avec abonnement obligatoire, l'accès reste fermé tant que l'état de l'abonnement n'est pas connu
+                    if (sbStripe) {
+                        sbSubRow = await DXAuth.subscription();
+                        if (!DXAuth.hasAccess(sbSubRow) && !(sbSubRow && sbSubRow.error) && /[?&]abonnement=ok/.test(location.search)) {
+                            // retour de la page de paiement : Stripe prévient le serveur en quelques secondes
+                            const b = document.querySelector('#paywall-modal button[onclick="openStripeCheckoutReal()"]'); if (b) b.textContent = '⏳ Activation de votre abonnement…';
+                            for (let i = 0; i < 12 && !DXAuth.hasAccess(sbSubRow); i++) { await new Promise(r => setTimeout(r, 2000)); sbSubRow = await DXAuth.subscription(); }
+                        }
+                        if (/[?&]abonnement=/.test(location.search)) history.replaceState(null, '', location.pathname);
+                        if (sbSubRow && sbSubRow.error) { serverActive = !!appState.artisan.subscribed; }          // lecture impossible (réseau) : on garde le dernier état connu
+                        else serverActive = DXAuth.hasAccess(sbSubRow);
+                    }
                     const em = $id('account-email'); const u = DXAuth.user(); if (em && u && u.email) em.textContent = 'Connecté : ' + u.email;
                     ['btn-delete-account', 'account-line'].forEach(id => { const el = $id(id); if (el) el.classList.remove('hidden'); });
                 } else {
@@ -5011,6 +5060,7 @@
                     checkPaywall();
                     if (serverActive) showGuideIfNeeded();
                 }
+                renderSbSubscription();
             } catch (e) { /* hors ligne : on garde l'état local */ }
         }
         if (sbMode) setInterval(() => { DXAuth.getAccessToken().then(t => { if (!t && !DXAuth.session()) location.replace('compte.html'); }); }, 240000);

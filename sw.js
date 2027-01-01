@@ -2,7 +2,7 @@
 // - pages et fichiers du site : réseau d'abord, copie en cache si hors ligne
 // - bibliothèques externes (Tailwind, Chart.js, pdfmake, polices) : copiées au premier chargement, puis servies depuis le cache
 // - /api/ : jamais mis en cache (l'application garde ses données en local et les synchronise au retour du réseau)
-const VERSION = 'dx-v20';
+const VERSION = 'dx-v21';
 const SHELL = ['./', 'vente.html', 'SaaS18h37.html', 'paiement.html', 'cgv.html', 'confidentialite.html', 'mentions-legales.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'assistant.js', 'sounds.js', 'einvoice.js', 'compte.html', 'supabase-config.js', 'supabase-auth.js', 'einvoice-ui.js', 'cookies.js', 'logo.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

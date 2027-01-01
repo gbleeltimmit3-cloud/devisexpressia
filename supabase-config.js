@@ -4,5 +4,6 @@
 window.DX_SUPABASE = {
   url: 'https://wlttujtouoaycwqsjsvk.supabase.co',
   anonKey: 'sb_publishable_0dFMpcphF7myu4WBkBGcOA_Ubq4K5w-',
-  google: false       // mettre true après avoir activé « Google » dans Authentication > Providers
+  google: false,      // mettre true après avoir activé « Google » dans Authentication > Providers
+  stripe: true        // mettre false pour désactiver l'abonnement ; true quand le paiement Stripe est prêt (voir supabase/STRIPE_LISEZMOI.md) : l'accès devient réservé aux abonnés et aux essais
 };
