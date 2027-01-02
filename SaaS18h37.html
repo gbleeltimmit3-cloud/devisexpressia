@@ -2592,7 +2592,10 @@
             }
             const btns = document.querySelectorAll('#paywall-modal button[onclick="openStripeCheckoutReal()"], #btn-manage-sub'); btns.forEach(b => b.disabled = true);
             DXAuth.callFunction('create-checkout', {}).then(r => {
-                if (r.ok && r.body && r.body.url) { location.href = r.body.url; return; }
+                if (r.ok && r.body && r.body.url) {
+                    if (r.body.trial === false && !confirm("L'essai gratuit n'est pas disponible pour ce compte (il a déjà été utilisé, directement ou avec une adresse e-mail équivalente). L'abonnement démarrera aujourd'hui, au tarif affiché sur la page de paiement.\n\nContinuer ?")) { btns.forEach(b => b.disabled = false); return; }
+                    location.href = r.body.url; return;
+                }
                 btns.forEach(b => b.disabled = false);
                 if (r.status === 409) { openBillingPortal(); return; }
                 alert((r.body && r.body.error) || 'Paiement indisponible pour le moment.');
