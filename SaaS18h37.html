@@ -2577,9 +2577,19 @@
             if (cancel) cancel.textContent = 'Résilier mon abonnement';
             if (mg) mg.textContent = DXAuth.hasAccess(sbSubRow) ? 'Gérer ma carte et mon abonnement' : 'Démarrer mon abonnement';
             if (mg && !DXAuth.hasAccess(sbSubRow)) mg.setAttribute('onclick', 'openStripeCheckoutReal()');
-            const fid = document.querySelector('#paywall-modal p.text-emerald-300'); if (fid) fid.remove();                // la « fidélité » n'existe pas dans cette formule
+            const fid = document.querySelector('#paywall-modal p.text-emerald-300'); if (fid) fid.remove();
+            if (sbPending) { const pb = document.querySelector('#paywall-modal button[onclick="openStripeCheckoutReal()"]'); if (pb) pb.textContent = '🔄 Vérifier à nouveau mon abonnement'; }                // la « fidélité » n'existe pas dans cette formule
         }
         function startSbCheckout() {
+            if (sbPending) {                                  // le paiement vient d'être fait : on revérifie au lieu de relancer un nouveau paiement
+                const b = document.querySelector('#paywall-modal button[onclick="openStripeCheckoutReal()"]'); if (b) { b.disabled = true; b.textContent = '⏳ Vérification…'; }
+                DXAuth.subscription().then(row => {
+                    if (DXAuth.hasAccess(row)) { location.replace(location.pathname); return; }
+                    if (b) { b.disabled = false; b.textContent = '🔄 Vérifier à nouveau mon abonnement'; }
+                    alert("Votre paiement est en cours de confirmation par Stripe. Réessayez dans une minute. Si cela dure, contactez-nous : ne relancez pas un second paiement.");
+                });
+                return;
+            }
             const btns = document.querySelectorAll('#paywall-modal button[onclick="openStripeCheckoutReal()"], #btn-manage-sub'); btns.forEach(b => b.disabled = true);
             DXAuth.callFunction('create-checkout', {}).then(r => {
                 if (r.ok && r.body && r.body.url) { location.href = r.body.url; return; }
@@ -5002,7 +5012,7 @@
         let serverMode = false, serverActive = false, applyingRemote = false, pushTimer = null, pushing = false;
         const sbMode = !!(window.DXAuth && DXAuth.configured());
         const sbStripe = sbMode && DXAuth.stripe();                       // accès réservé aux abonnés (essai gratuit, puis abonnement Stripe)
-        let sbSubRow = null;          // compte Supabase : données sauvegardées dans le compte, sans serveur
+        let sbSubRow = null, sbPending = false;          // sbPending : paiement effectué mais confirmation de Stripe pas encore reçue          // compte Supabase : données sauvegardées dans le compte, sans serveur
         function cloudFetch(method, body) {
             if (sbMode) return DXAuth.dataFetch(method, body);
             if (method === 'GET') return fetch('/api/data', { credentials: 'same-origin', cache: 'no-store' });
@@ -5032,10 +5042,12 @@
                     serverMode = true; serverActive = !sbStripe;          // avec abonnement obligatoire, l'accès reste fermé tant que l'état de l'abonnement n'est pas connu
                     if (sbStripe) {
                         sbSubRow = await DXAuth.subscription();
-                        if (!DXAuth.hasAccess(sbSubRow) && !(sbSubRow && sbSubRow.error) && /[?&]abonnement=ok/.test(location.search)) {
+                        const returnedFromPayment = /[?&]abonnement=ok/.test(location.search);
+                        if (!DXAuth.hasAccess(sbSubRow) && !(sbSubRow && sbSubRow.error) && returnedFromPayment) {
                             // retour de la page de paiement : Stripe prévient le serveur en quelques secondes
                             const b = document.querySelector('#paywall-modal button[onclick="openStripeCheckoutReal()"]'); if (b) b.textContent = '⏳ Activation de votre abonnement…';
                             for (let i = 0; i < 12 && !DXAuth.hasAccess(sbSubRow); i++) { await new Promise(r => setTimeout(r, 2000)); sbSubRow = await DXAuth.subscription(); }
+                            sbPending = !DXAuth.hasAccess(sbSubRow);
                         }
                         if (/[?&]abonnement=/.test(location.search)) history.replaceState(null, '', location.pathname);
                         if (sbSubRow && sbSubRow.error) { serverActive = !!appState.artisan.subscribed; }          // lecture impossible (réseau) : on garde le dernier état connu
